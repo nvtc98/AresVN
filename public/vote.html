@@ -323,6 +323,11 @@
       .link-btn:hover {
         border-color: var(--muted);
       }
+      .link-btn.unmute {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-fg);
+      }
       .ask {
         text-align: center;
         margin: 20px 0 10px;
@@ -832,7 +837,7 @@
             type="text"
             maxlength="40"
             autocomplete="nickname"
-            placeholder="Ví dụ: Tuấn mập"
+            placeholder="Ví dụ: Khang Gí"
           />
           <div class="actions">
             <button class="btn primary grow" id="btnStart">Bắt đầu xem</button>
@@ -851,6 +856,9 @@
           <div class="vbox">
             <div class="ratio" id="player"></div>
             <div class="vtools">
+              <button class="link-btn unmute" id="btnUnmute" hidden>
+                🔇 Bật tiếng
+              </button>
               <button class="link-btn" id="btnReplay" hidden>
                 ↺ Xem lại đoạn
               </button>
@@ -1205,6 +1213,7 @@
         } catch (e) {}
         ytPlayer = null;
         $("player").innerHTML = "";
+        $("btnUnmute").hidden = true;
       }
 
       function mountPlayer(c) {
@@ -1218,6 +1227,25 @@
             mountIframe(c);
           }
         }, 3000);
+      }
+
+      // Hien nut "Bat tieng" khi video dang bi tat tieng
+      function syncMute() {
+        let muted = false;
+        try {
+          muted = !!(ytPlayer && ytPlayer.isMuted && ytPlayer.isMuted());
+        } catch (e) {}
+        $("btnUnmute").hidden = !muted;
+      }
+      function unmute() {
+        try {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(100);
+          ytPlayer.playVideo();
+        } catch (e) {}
+        $("btnUnmute").hidden = true;
+        // Kiem tra lai: neu trinh duyet van giu tat tieng thi hien lai nut
+        setTimeout(syncMute, 800);
       }
 
       function mountApi(c) {
@@ -1241,13 +1269,27 @@
           playerVars: vars,
           events: {
             onReady: (e) => {
+              const p = e.target;
               try {
-                e.target.getIframe().title = c[2] || "Video";
+                p.getIframe().title = c[2] || "Video";
               } catch (x) {}
+              // Tu phat. Trinh duyet (nhat la dien thoai) hay chan tu phat CO TIENG,
+              // nen sau 1.5s ma video chua chay thi tat tieng roi phat lai.
+              p.playVideo();
+              setTimeout(() => {
+                if (ytPlayer !== p) return;
+                const s = p.getPlayerState();
+                if (s !== YT.PlayerState.PLAYING && s !== YT.PlayerState.BUFFERING) {
+                  p.mute();
+                  p.playVideo();
+                }
+                syncMute();
+              }, 1500);
             },
-            // Video het han (doan nam cuoi video) -> quay lai dau doan
             onStateChange: (e) => {
+              // Video het han (doan nam cuoi video) -> quay lai dau doan
               if (end && e.data === YT.PlayerState.ENDED) replay();
+              if (e.data === YT.PlayerState.PLAYING) syncMute();
             },
           },
         });
@@ -1783,6 +1825,7 @@
       $("btnNext").addEventListener("click", next);
       $("btnPrev").addEventListener("click", prev);
       $("btnReplay").addEventListener("click", replay);
+      $("btnUnmute").addEventListener("click", unmute);
       $("btnBack").addEventListener("click", () =>
         showClip(round.c.length - 1),
       );
