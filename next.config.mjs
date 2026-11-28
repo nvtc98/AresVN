@@ -12,6 +12,14 @@ const nextConfig = {
   sassOptions: {
     silenceDeprecations: ["legacy-js-api"],
   },
+  // Trang vote tinh (public/vote.html) dung link ngan khong co .html:
+  // /vote, /vote/<dot>, /vote/<dot>/ketqua
+  async rewrites() {
+    return [
+      { source: "/vote", destination: "/vote.html" },
+      { source: "/vote/:path*", destination: "/vote.html" },
+    ];
+  },
 };
 
 export default withMDX(nextConfig);
