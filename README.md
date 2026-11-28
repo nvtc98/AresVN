@@ -1,6 +1,15 @@
 # **AresVN Landing Page Project**
 
+Live site: **https://aresvn.vercel.app/**
+
 View the [demo here](https://www.youtube.com/watch?v=dQw4w9WgXcQ).
+
+# **Moments Vote**
+
+Trang vote độ buồn cười các cảnh stream: **https://aresvn.vercel.app/vote.html**
+
+- Mở trang không kèm gì phía sau để tạo đợt vote mới: dán link YouTube có mốc thời gian, mỗi dòng một cảnh (tùy chọn thời lượng lặp như `10s` và ghi chú), rồi bấm **Tạo link vote**.
+- Kết quả gửi vào Google Sheet "Moments Vote" qua Apps Script (`SCRIPT_URL` trong `public/vote.html`). Tab **Votes** lưu từng lựa chọn, tab **Tong hop** tính điểm trung bình theo đợt.
 
 <!-- ![Magic Portfolio](https://demo.magic-portfolio.com/images/og/home.jpg) -->
 
