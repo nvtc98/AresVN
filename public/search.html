@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tra cứu stream</title>
+    <meta name="description" content="Tìm câu nói trong các stream AresVN, nhảy thẳng tới giây đó." />
+    <link rel="stylesheet" href="/vote-ui.css" />
+    <style>
+      .wide {
+        max-width: 1240px;
+      }
+      /* Thanh tim kiem */
+      .search {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .search-in {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 12px 16px 10px;
+      }
+      .brand-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .brand-row h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .brand-row span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .qrow {
+        display: flex;
+        gap: 8px;
+      }
+      .qbox {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+      }
+      .qbox input {
+        padding-left: 38px !important;
+        font-size: 16px !important;
+        min-height: 46px;
+      }
+      .qbox::before {
+        content: "🔎";
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 15px;
+        opacity: 0.7;
+        pointer-events: none;
+      }
+      .opts {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .opts .tbox {
+        flex: 1 1 260px;
+        min-width: 0;
+      }
+      .opts .tbox input {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+        min-height: 36px;
+      }
+      .chip[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .stats {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 8px;
+        min-height: 18px;
+      }
+
+      /* Bo cuc: danh sach | trinh phat */
+      .layout {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      /* Chua tim: khung gioi thieu o giua */
+      .layout.idle {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .layout.idle .results {
+        display: none;
+      }
+      .layout.idle .player {
+        position: static;
+        width: 100%;
+        max-width: 640px;
+        margin: 12px auto 0;
+      }
+      .results {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .it {
+        text-align: left;
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        cursor: pointer;
+        display: block;
+      }
+      .it:hover {
+        border-color: var(--muted);
+      }
+      .it.on {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .it-top {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .it-top .t {
+        font-weight: 700;
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 0 6px;
+      }
+      .it-title {
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .it-text {
+        font-size: 14px;
+        margin-top: 3px;
+        line-height: 1.45;
+      }
+      mark {
+        background: color-mix(in srgb, var(--accent) 45%, transparent);
+        color: inherit;
+        border-radius: 3px;
+        padding: 0 1px;
+      }
+      .more {
+        margin-top: 4px;
+      }
+      .more .btn {
+        width: 100%;
+      }
+
+      .player {
+        position: sticky;
+        top: 150px;
+        min-width: 0;
+      }
+      .pv-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+      .pv-title {
+        font-weight: 700;
+        min-width: 0;
+      }
+      .pv-when {
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .ratio {
+        position: relative;
+        padding-top: 56.25%;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .ratio iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .pv-text {
+        font-size: 16px;
+        line-height: 1.55;
+        margin: 12px 0 4px;
+      }
+      .pv-nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .pv-nav .grow {
+        flex: 1;
+      }
+      .pv-pos {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 8px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .pv-pos a {
+        color: var(--muted);
+      }
+
+      .welcome h2 {
+        margin-bottom: 6px;
+      }
+      .tips {
+        margin: 10px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tips li + li {
+        margin-top: 4px;
+      }
+      .tips button {
+        border: 0;
+        background: none;
+        padding: 0;
+        color: var(--fg);
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+        font: inherit;
+      }
+      .skel {
+        height: 76px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, var(--card), var(--line), var(--card));
+        background-size: 200% 100%;
+        animation: sh 1.2s linear infinite;
+      }
+      @keyframes sh {
+        to {
+          background-position: -200% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skel {
+          animation: none;
+        }
+      }
+      .kbd {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      kbd {
+        font: 12px ui-monospace, Menlo, monospace;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        padding: 0 5px;
+        background: var(--card);
+      }
+
+      /* Dien thoai / may tinh bang: 1 cot, trinh phat dinh tren cung khi dang xem */
+      @media (max-width: 900px) {
+        .search {
+          position: static;
+        }
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 10px;
+          gap: 10px;
+        }
+        .player {
+          order: -1;
+          top: 0;
+          z-index: 15;
+        }
+        .player .card {
+          padding: 10px;
+          border-radius: 0 0 14px 14px;
+          margin: -10px -10px 0;
+          border-top: 0;
+        }
+        .player.idle {
+          position: static;
+        }
+        .player:not(.idle) .pv-text {
+          font-size: 14px;
+          max-height: 4.6em;
+          overflow: auto;
+        }
+        .player:not(.idle) .pv-head {
+          margin-bottom: 6px;
+        }
+        .pv-nav {
+          margin-top: 8px;
+        }
+        .pv-nav .btn {
+          min-height: 40px;
+        }
+        .kbd {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .search-in {
+          padding: 10px 10px 8px;
+        }
+        .brand-row span {
+          display: none;
+        }
+        .qrow .btn {
+          padding: 0 14px;
+        }
+      }
+      @media (hover: none) {
+        .kbd {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="search">
+      <div class="search-in">
+        <div class="brand-row">
+          <h1>🔎 Tra cứu stream</h1>
+          <span id="infoTop"></span>
+        </div>
+        <form class="qrow" id="form" role="search">
+          <div class="qbox">
+            <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Nhập câu muốn tìm, ví dụ: giời ơi" aria-label="Từ khóa" />
+          </div>
+          <button class="btn primary" id="btnFind" type="submit">Tìm</button>
+        </form>
+        <div class="opts">
+          <div class="tbox">
+            <input id="tf" type="text" autocomplete="off" placeholder="Lọc theo tên video (tùy chọn), ví dụ: valorant, 2021" aria-label="Lọc theo tên video" />
+          </div>
+          <button class="chip" id="chipFold" type="button" aria-pressed="true" title="Gõ không dấu vẫn tìm ra chữ có dấu">Aa Bỏ dấu</button>
+          <button class="chip" id="chipOrder" type="button" aria-pressed="false" title="Đổi thứ tự kết quả">↑ Cũ nhất trước</button>
+        </div>
+        <div class="stats" id="stats" aria-live="polite"></div>
+      </div>
+    </header>
+
+    <div class="layout idle" id="layout">
+      <section class="results" id="results" aria-label="Kết quả"></section>
+
+      <aside class="player idle" id="player">
+        <div class="card welcome" id="welcome">
+          <h2>Tìm câu nói trong stream</h2>
+          <p class="muted" id="infoText">Đang tải thông tin dữ liệu…</p>
+          <ul class="tips">
+            <li>Gõ không dấu vẫn ra chữ có dấu, ví dụ <button type="button" data-q="gioi oi">gioi oi</button>.</li>
+            <li>Tắt “Bỏ dấu” để tìm đúng dấu, ví dụ <button type="button" data-q="giời ơi" data-fold="0">giời ơi</button>.</li>
+            <li>Lọc theo tên video để thu hẹp, ví dụ chỉ các stream có chữ “valorant”.</li>
+            <li>Phụ đề là tự động nên hay sai chính tả: thử từ ngắn hoặc cách viết khác.</li>
+          </ul>
+        </div>
+        <div class="card" id="pv" hidden>
+          <div class="pv-head">
+            <div class="pv-title" id="pvTitle"></div>
+            <div class="pv-when" id="pvWhen"></div>
+          </div>
+          <div class="ratio" id="pvVideo"></div>
+          <div class="pv-text" id="pvText"></div>
+          <div class="pv-nav">
+            <button class="btn" id="btnPrev">← Trước</button>
+            <button class="btn grow" id="btnNext">Tiếp →</button>
+          </div>
+          <div class="pv-pos">
+            <span id="pvPos"></span>
+            <span>
+              <a id="pvYt" target="_blank" rel="noopener noreferrer">Mở trên YouTube ↗</a>
+              ·
+              <a href="#" id="pvCopy">Sao chép link</a>
+            </span>
+          </div>
+          <div class="kbd">Phím tắt: <kbd>/</kbd> ô tìm, <kbd>←</kbd> <kbd>→</kbd> chuyển đoạn</div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      // URL Web App cua Apps Script tra_cuu.gs (Sheet tra cuu). Xem miscellaneous/ytk/README.md muc 9.
+      const SCRIPT_URL = "";
+      const PAGE = 100;
+      const $ = (id) => document.getElementById(id);
+
+      let st = { q: "", title: "", fold: true, order: "asc" }; // tim kiem dang hien
+      let items = []; // [[id, giay, noi dung], ...] da tai
+      let videos = {}; // id -> [tieu de, ngay]
+      let total = 0;
+      let cur = -1; // doan dang xem
+      let loading = false;
+      let reqSeq = 0;
+
+      // ---- Tien ich ----
+      function fold(s) {
+        return s.normalize("NFD").replace(/\p{Mn}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+      }
+      function hms(sec) {
+        const h = Math.floor(sec / 3600),
+          m = Math.floor((sec % 3600) / 60),
+          s = sec % 60;
+        return [h, m, s].map((x) => String(x).padStart(2, "0")).join(":");
+      }
+      function fmtDay(d) {
+        if (!d) return "không rõ ngày";
+        const [y, m, dd] = d.split("-");
+        return `${dd}/${m}/${y}`;
+      }
+      const ytUrl = (it) => `https://youtu.be/${it[0]}?t=${it[1]}`;
+      const nf = (n) => Number(n).toLocaleString("vi-VN");
+
+      async function api(params) {
+        if (!SCRIPT_URL) throw new Error("no_url");
+        const r = await fetch(SCRIPT_URL + "?" + new URLSearchParams(params));
+        return r.json();
+      }
+
+      // Vi tri tu khoa trong cau (khop bo dau neu can) -> cac doan [dau, cuoi) de to sang
+      function matchRanges(raw) {
+        const kw = st.q;
+        if (!kw) return { shown: raw, ranges: [] };
+        const ranges = [];
+        if (st.fold) {
+          const needle = fold(kw);
+          const shown = raw.normalize("NFC");
+          const folded = [],
+            map = [];
+          let pos = 0;
+          for (const ch of shown) {
+            for (const fc of fold(ch)) {
+              folded.push(fc);
+              map.push(pos);
+            }
+            pos += ch.length;
+          }
+          const joined = folded.join("");
+          let from = 0;
+          while (needle && (from = joined.indexOf(needle, from)) !== -1) {
+            const start = map[from];
+            const last = map[from + needle.length - 1];
+            ranges.push([start, last + String.fromCodePoint(shown.codePointAt(last)).length]);
+            from += needle.length;
+          }
+          return { shown, ranges };
+        }
+        const low = raw.toLowerCase(),
+          needle = kw.toLowerCase();
+        let from = 0,
+          at;
+        while (needle && (at = low.indexOf(needle, from)) !== -1) {
+          ranges.push([at, at + needle.length]);
+          from = at + needle.length;
+        }
+        return { shown: raw, ranges };
+      }
+      function drawRanges(el, s, ranges) {
+        el.textContent = "";
+        let last = 0;
+        for (const [a, b] of ranges) {
+          if (a < last) continue;
+          el.append(s.slice(last, a));
+          const m = document.createElement("mark");
+          m.textContent = s.slice(a, b);
+          el.append(m);
+          last = b;
+        }
+        el.append(s.slice(last));
+      }
+      function highlight(el, raw) {
+        const { shown, ranges } = matchRanges(raw);
+        drawRanges(el, shown, ranges);
+      }
+      // Doan ngan quanh tu khoa cho danh sach
+      function snippet(el, raw) {
+        const { shown, ranges } = matchRanges(raw);
+        if (!ranges.length) return drawRanges(el, shown.slice(0, 160), []);
+        const a = ranges[0][0];
+        const s = Math.max(0, a - 60),
+          e = Math.min(shown.length, a + 110);
+        const part = shown.slice(s, e);
+        drawRanges(
+          el,
+          (s > 0 ? "…" : "") + part + (e < shown.length ? "…" : ""),
+          ranges.filter(([x, y]) => x >= s && y <= e).map(([x, y]) => [x - s + (s > 0 ? 1 : 0), y - s + (s > 0 ? 1 : 0)])
+        );
+      }
+
+      // ---- Trang thai tren URL (de gui link cho nguoi khac) ----
+      function readUrl() {
+        const p = new URLSearchParams(location.search);
+        return { q: p.get("q") || "", title: p.get("video") || "", fold: p.get("exact") !== "1", order: p.get("sort") === "newest" ? "desc" : "asc" };
+      }
+      function writeUrl() {
+        const p = new URLSearchParams();
+        if (st.q) p.set("q", st.q);
+        if (st.title) p.set("video", st.title);
+        if (!st.fold) p.set("exact", "1");
+        if (st.order === "desc") p.set("sort", "newest");
+        const qs = p.toString();
+        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+      }
+      function syncControls() {
+        $("q").value = st.q;
+        $("tf").value = st.title;
+        $("chipFold").setAttribute("aria-pressed", String(st.fold));
+        $("chipOrder").setAttribute("aria-pressed", String(st.order === "desc"));
+        $("chipOrder").textContent = st.order === "desc" ? "↓ Mới nhất trước" : "↑ Cũ nhất trước";
+      }
+
+      // ---- Tim kiem ----
+      async function find() {
+        st.q = $("q").value.trim();
+        st.title = $("tf").value.trim();
+        writeUrl();
+        items = [];
+        videos = {};
+        total = 0;
+        cur = -1;
+        showWelcome(!st.q);
+        if (!st.q) {
+          $("results").textContent = "";
+          $("stats").textContent = "";
+          return;
+        }
+        if (st.q.length < 2) {
+          $("results").textContent = "";
+          $("stats").textContent = "Nhập ít nhất 2 ký tự.";
+          return;
+        }
+        await loadPage(true);
+      }
+
+      async function loadPage(fresh) {
+        if (loading && !fresh) return;
+        const seq = ++reqSeq;
+        loading = true;
+        const box = $("results");
+        if (fresh) {
+          box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+          $("stats").textContent = "Đang tìm…";
+        } else {
+          const mb = box.querySelector(".more .btn");
+          if (mb) {
+            mb.disabled = true;
+            mb.textContent = "Đang tải…";
+          }
+        }
+        $("btnFind").disabled = true;
+        let d;
+        try {
+          d = await api({ action: "search", q: st.q, title: st.title, fold: st.fold ? "1" : "0", order: st.order, offset: items.length, limit: PAGE });
+        } catch (e) {
+          d = { ok: false, error: e.message === "no_url" ? "no_url" : "network" };
+        }
+        if (seq !== reqSeq) return; // da co lan tim moi hon
+        loading = false;
+        $("btnFind").disabled = false;
+        if (!d.ok) {
+          if (fresh) box.textContent = "";
+          $("stats").textContent =
+            d.error === "busy"
+              ? "Máy chủ đang bận, thử lại sau vài giây."
+              : d.error === "no_url"
+                ? "Trang chưa được nối với Google Sheet (SCRIPT_URL)."
+                : d.error === "short"
+                  ? "Nhập ít nhất 2 ký tự."
+                  : "Không tìm được. Kiểm tra mạng rồi thử lại.";
+          renderMore();
+          return;
+        }
+        total = d.total;
+        Object.assign(videos, d.videos || {});
+        const start = items.length;
+        items = items.concat(d.items);
+        if (fresh) box.textContent = "";
+        renderStats();
+        if (!total) {
+          box.innerHTML = '<div class="card muted center">Không có đoạn nào khớp. Thử từ ngắn hơn, bỏ lọc tên video, hoặc bật “Bỏ dấu”.</div>';
+          return;
+        }
+        appendItems(start);
+        renderMore();
+        if (fresh && window.matchMedia("(min-width: 901px)").matches) show(0, false);
+        else if (cur >= 0) updateNav();
+      }
+
+      function renderStats() {
+        const streams = new Set(items.map((it) => it[0])).size;
+        $("stats").textContent =
+          `Khớp ${nf(total)} đoạn` +
+          (st.title ? ` · video có tên chứa “${st.title}”` : "") +
+          ` · ${st.order === "desc" ? "mới nhất" : "cũ nhất"} trước` +
+          (items.length < total ? ` · đang hiện ${nf(items.length)} (từ ${streams} stream)` : "");
+      }
+
+      function appendItems(from) {
+        const box = $("results");
+        const old = box.querySelector(".more");
+        if (old) old.remove();
+        for (let i = from; i < items.length; i++) {
+          const it = items[i];
+          const v = videos[it[0]] || [it[0], ""];
+          const b = document.createElement("button");
+          b.className = "it";
+          b.dataset.i = i;
+          b.innerHTML = `<div class="it-top"><span class="t"></span><span></span></div><div class="it-title"></div><div class="it-text"></div>`;
+          b.querySelector(".t").textContent = hms(it[1]);
+          b.querySelector(".it-top span:last-child").textContent = fmtDay(v[1]);
+          b.querySelector(".it-title").textContent = v[0];
+          snippet(b.querySelector(".it-text"), it[2]);
+          b.addEventListener("click", () => show(i, true));
+          box.appendChild(b);
+        }
+      }
+
+      function renderMore() {
+        const box = $("results");
+        const old = box.querySelector(".more");
+        if (old) old.remove();
+        if (!items.length || items.length >= total) return;
+        const wrap = document.createElement("div");
+        wrap.className = "more";
+        wrap.innerHTML = `<button class="btn"></button>`;
+        const b = wrap.querySelector("button");
+        b.textContent = `Tải thêm (${nf(items.length)} / ${nf(total)})`;
+        b.addEventListener("click", () => loadPage(false));
+        box.appendChild(wrap);
+      }
+
+      // ---- Xem doan ----
+      function showWelcome(on) {
+        $("welcome").hidden = !on;
+        $("pv").hidden = on || cur < 0;
+        $("player").classList.toggle("idle", on || cur < 0);
+        $("layout").classList.toggle("idle", on);
+        if (on) $("pvVideo").innerHTML = "";
+      }
+
+      // userClick: nguoi dung bam -> cho tu phat; tu dong chon doan dau -> khong phat
+      function show(i, userClick) {
+        if (i < 0 || i >= items.length) return;
+        cur = i;
+        const it = items[i];
+        const v = videos[it[0]] || [it[0], ""];
+        $("welcome").hidden = true;
+        $("pv").hidden = false;
+        $("player").classList.remove("idle");
+        $("pvTitle").textContent = v[0];
+        $("pvWhen").textContent = `${fmtDay(v[1])} · ${hms(it[1])}`;
+        highlight($("pvText"), it[2]);
+        $("pvYt").href = ytUrl(it);
+        const f = document.createElement("iframe");
+        f.src = `https://www.youtube-nocookie.com/embed/${it[0]}?start=${it[1]}&rel=0&playsinline=1${userClick ? "&autoplay=1" : ""}`;
+        f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.allowFullscreen = true;
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        f.title = v[0];
+        $("pvVideo").innerHTML = "";
+        $("pvVideo").appendChild(f);
+        document.querySelectorAll(".it.on").forEach((e) => e.classList.remove("on"));
+        const el = document.querySelector(`.it[data-i="${i}"]`);
+        if (el) {
+          el.classList.add("on");
+          if (userClick !== undefined) el.scrollIntoView({ block: "nearest" });
+        }
+        if (userClick && window.matchMedia("(max-width: 900px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+        updateNav();
+      }
+
+      function updateNav() {
+        $("btnPrev").disabled = cur <= 0;
+        $("btnNext").disabled = cur >= total - 1;
+        $("pvPos").textContent = `Đoạn ${nf(cur + 1)} / ${nf(total)}`;
+      }
+      async function next() {
+        if (cur >= total - 1) return;
+        if (cur + 1 >= items.length) await loadPage(false);
+        if (cur + 1 < items.length) show(cur + 1, true);
+      }
+      function prev() {
+        if (cur > 0) show(cur - 1, true);
+      }
+
+      // ---- Su kien ----
+      $("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        $("q").blur();
+        find();
+      });
+      let tfTimer = null;
+      $("tf").addEventListener("input", () => {
+        clearTimeout(tfTimer);
+        tfTimer = setTimeout(() => {
+          if ($("q").value.trim()) find();
+        }, 500);
+      });
+      $("tf").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          clearTimeout(tfTimer);
+          find();
+        }
+      });
+      $("chipFold").addEventListener("click", () => {
+        st.fold = !st.fold;
+        syncControls();
+        if ($("q").value.trim()) find();
+      });
+      $("chipOrder").addEventListener("click", () => {
+        st.order = st.order === "desc" ? "asc" : "desc";
+        syncControls();
+        if ($("q").value.trim()) find();
+      });
+      document.querySelectorAll(".tips button[data-q]").forEach((b) =>
+        b.addEventListener("click", () => {
+          st.fold = b.dataset.fold !== "0";
+          syncControls();
+          $("q").value = b.dataset.q;
+          find();
+        })
+      );
+      $("btnNext").addEventListener("click", next);
+      $("btnPrev").addEventListener("click", prev);
+      $("pvCopy").addEventListener("click", async (e) => {
+        e.preventDefault();
+        const a = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(ytUrl(items[cur]));
+          a.textContent = "Đã chép ✓";
+        } catch (x) {
+          a.textContent = "Không chép được";
+        }
+        setTimeout(() => (a.textContent = "Sao chép link"), 1500);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches && e.target.matches("input,textarea")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "/") {
+          e.preventDefault();
+          $("q").focus();
+          $("q").select();
+        } else if (e.key === "ArrowRight" && cur >= 0) next();
+        else if (e.key === "ArrowLeft" && cur >= 0) prev();
+      });
+
+      // ---- Khoi dong ----
+      (async function init() {
+        st = readUrl();
+        syncControls();
+        showWelcome(true);
+        if (st.q) find();
+        try {
+          const d = await api({ action: "info" });
+          if (d.ok && d.count) {
+            $("infoText").textContent = `${nf(d.count)} đoạn ~${d.window} giây từ ${nf(d.streams)} stream · cập nhật ${d.generated}.`;
+            $("infoTop").textContent = `${nf(d.streams)} stream · ${nf(d.count)} đoạn`;
+          } else $("infoText").textContent = "Chưa có dữ liệu.";
+        } catch (e) {
+          $("infoText").textContent = SCRIPT_URL ? "Không tải được thông tin dữ liệu." : "Trang chưa được nối với Google Sheet (SCRIPT_URL).";
+        }
+      })();
+    </script>
+  </body>
+</html>

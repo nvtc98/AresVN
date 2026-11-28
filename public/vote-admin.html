@@ -656,7 +656,7 @@
       const ERRORS = {
         set_key: "Chưa đổi ADMIN_KEY trong Apps Script. Đổi mật khẩu trong code script rồi triển khai phiên bản mới.",
         wrong_key: "Sai mật khẩu.",
-        bad_slug: "Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (tối đa 40 ký tự), không được là “admin” hay “ketqua”.",
+        bad_slug: "Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (tối đa 40 ký tự), không được là “admin” hay “results”.",
         slug_taken: "Đường dẫn này đã có đợt khác dùng.",
         no_title: "Cần nhập tên đợt.",
         busy: "Máy chủ đang bận, thử lại sau vài giây.",
@@ -751,7 +751,7 @@
           .slice(0, 40)
           .replace(/-+$/, "");
       }
-      const slugOk = (s) => /^[a-z0-9][a-z0-9-]{0,39}$/.test(s) && s !== "admin" && s !== "ketqua";
+      const slugOk = (s) => /^[a-z0-9][a-z0-9-]{0,39}$/.test(s) && s !== "admin" && s !== "results" && s !== "ketqua";
       let keySeq = 0;
       const withKey = (c) => Object.assign({ k: ++keySeq }, c); // khoa noi bo de ve lai danh sach
 
@@ -927,7 +927,7 @@
           const base = location.origin + "/vote/" + cur.oldSlug;
           [
             ["Link vote", base],
-            ["Bảng xếp hạng", base + "/ketqua"],
+            ["Kết quả (chỉ admin)", base + "/results"],
           ].forEach(([label, url]) => {
             const row = document.createElement("div");
             row.className = "lk";
@@ -940,7 +940,7 @@
           });
           const R = rounds.find((x) => x.slug === cur.oldSlug);
           if (R && R.status === "draft")
-            box.insertAdjacentHTML("beforeend", `<div class="note">Đợt đang là <b>Nháp</b>: mở link sẽ báo không tìm thấy. Chọn “Đang mở” rồi Lưu để mọi người vote.</div>`);
+            box.insertAdjacentHTML("beforeend", `<div class="note">Đợt đang là <b>Nháp</b>: khách mở link vote sẽ báo không tìm thấy. Chọn “Đang mở” rồi Lưu để mọi người vote.</div>`);
         }
         $("edMeta").textContent = cur.oldSlug ? `Mã đợt ${cur.r} · ${cur.voters} người đã vote · tạo ${cur.created || "?"}` : "";
       }

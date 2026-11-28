@@ -12,12 +12,20 @@ Trang vote độ buồn cười các cảnh stream. Danh sách đợt, cảnh v�
 | --- | --- |
 | Danh sách đợt | https://aresvn.vercel.app/vote |
 | Vote một đợt | https://aresvn.vercel.app/vote/flash-moments |
-| Bảng xếp hạng | https://aresvn.vercel.app/vote/flash-moments/ketqua |
+| Bảng xếp hạng (chỉ admin) | https://aresvn.vercel.app/vote/flash-moments/results |
 | Quản lý (admin) | https://aresvn.vercel.app/vote/admin |
 
+- Kết quả vote chỉ admin xem: trang `/results` dùng mật khẩu đã đăng nhập ở `/vote/admin` trên cùng máy. Khách chỉ thấy các đợt đang mở.
 - Trang: `public/vote.html` (vote, xếp hạng, danh sách), `public/vote-admin.html` (quản lý), `public/vote-ui.css` (giao diện chung). Link ngắn nhờ rewrite trong `next.config.mjs`.
 - Apps Script: `scripts/vote-apps-script.gs`. Dán vào Sheet > Tiện ích mở rộng > Apps Script, đổi `ADMIN_KEY`, rồi Triển khai > Quản lý bản triển khai > Phiên bản mới (URL `/exec` giữ nguyên). URL `/exec` nằm ở `SCRIPT_URL` trong hai file HTML.
 - Sheet: tab **Rounds** (mỗi dòng một đợt), **Clips** (mỗi dòng một cảnh), **Votes** (từng phiếu), **Tong hop** (xếp hạng). Sửa trực tiếp trong Sheet cũng được; trang web thấy thay đổi sau tối đa 2 phút.
+
+# **Tra cứu stream**
+
+Tìm câu nói trong transcript các stream, nhảy thẳng tới giây đó: **https://aresvn.vercel.app/search** (`public/search.html`).
+
+- Dữ liệu nằm trong một Google Sheet riêng, tìm bằng Apps Script `tra_cuu.gs`. Code script và công cụ đẩy dữ liệu (`sync_sheet.py`) ở repo `miscellaneous/ytk` (README mục 9).
+- URL `/exec` của script đó nằm ở `SCRIPT_URL` trong `public/search.html`.
 
 <!-- ![Magic Portfolio](https://demo.magic-portfolio.com/images/og/home.jpg) -->
 

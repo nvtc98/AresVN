@@ -17,6 +17,8 @@
  *              Ma canh de trong thi he thong tu dung ma theo link.
  * - Votes    : moi dong 1 lua chon cua 1 nguoi cho 1 canh. Khong nen sua tay.
  * - Tong hop : bang xep hang moi dot (tu cap nhat; menu "Moments Vote" de cap nhat ngay).
+ *
+ * KET QUA CHI ADMIN XEM: trang /vote/<dot>/results can mat khau admin (dang nhap o /vote/admin).
  */
 
 // Mat khau vao trang admin (/vote/admin). PHAI doi truoc khi dung.
@@ -34,7 +36,7 @@ const VOTE_HEAD = [
 ];
 const STATUS_LABEL = { draft: "Nháp", open: "Đang mở", closed: "Đã đóng" };
 const EMOJI = ["😐", "🙂", "😄", "😆", "🤣"];
-const RESERVED = ["admin", "ketqua"];
+const RESERVED = ["admin", "results", "ketqua"];
 
 // Dot dau tien, tu dua vao Sheet o lan chay dau (neu tab Rounds con trong)
 const SEED = {
@@ -69,7 +71,7 @@ function doGet(e) {
         return json({ ok: true, round: R });
       }
       case "results":
-        return json(results(p.slug));
+        return json({ ok: false, error: "admin_only" }); // ket qua chi admin xem (POST admin.results)
       case "check":
         return json({ ok: true, found: hasSubmission(p.sid) });
     }
@@ -94,6 +96,7 @@ function doPost(e) {
       if (!ADMIN_KEY || ADMIN_KEY === "doi-mat-khau-nay") return json({ ok: false, error: "set_key" });
       if (String(d.key || "") !== ADMIN_KEY) return json({ ok: false, error: "wrong_key" });
       if (a === "admin.list") return json({ ok: true, rounds: adminRounds() });
+      if (a === "admin.results") return json(results(d.slug));
       if (a === "admin.save") return json(adminSave(d.round || {}));
       if (a === "admin.delete") return json(adminDelete(d.slug));
     }
@@ -229,28 +232,21 @@ function clipStats(R, agg) {
   };
 }
 
+// Danh sach cong khai: chi dot Dang mo, khong lo so nguoi vote / ket qua
 function publicRounds() {
-  const agg = voteAgg();
-  const order = { open: 0, closed: 1 };
   return loadData()
-    .rounds.filter((R) => R.status !== "draft")
-    .map((R) => ({
-      slug: R.slug,
-      title: R.title,
-      status: R.status,
-      created: R.created,
-      clips: R.clips.length,
-      voters: (agg[R.r] || {}).voters || 0,
-    }))
-    .sort((a, b) => order[a.status] - order[b.status] || String(b.created).localeCompare(String(a.created)));
+    .rounds.filter((R) => R.status === "open")
+    .map((R) => ({ slug: R.slug, title: R.title, status: R.status, created: R.created, clips: R.clips.length }))
+    .sort((a, b) => String(b.created).localeCompare(String(a.created)));
 }
 
+// Chi goi tu admin.results (da kiem mat khau)
 function results(slug) {
   const R = findRound(slug);
-  if (!R || R.status === "draft") return { ok: false, error: "not_found" };
+  if (!R) return { ok: false, error: "not_found" };
   maybeSummary();
   const s = clipStats(R, voteAgg());
-  return { ok: true, voters: s.voters, clips: s.clips };
+  return { ok: true, round: R, voters: s.voters, clips: s.clips };
 }
 
 function hasSubmission(sid) {
