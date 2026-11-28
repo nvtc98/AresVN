@@ -2,115 +2,11 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vote cảnh vui</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Moments Vote</title>
+    <link rel="stylesheet" href="/vote-ui.css" />
     <style>
-      :root {
-        --bg: #f4f1ea;
-        --card: #fffdf8;
-        --fg: #1f1b16;
-        --muted: #776f64;
-        --line: #e4ddd0;
-        --accent: #f59e0b;
-        --accent-fg: #1f1b16;
-        --accent-soft: #fdf0d5;
-        --ok: #15803d;
-        --err: #b91c1c;
-        --shadow:
-          0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(60, 40, 10, 0.07);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #141210;
-          --card: #1e1b18;
-          --fg: #f2ede5;
-          --muted: #a39a8e;
-          --line: #34302a;
-          --accent: #fbbf24;
-          --accent-fg: #1a1408;
-          --accent-soft: #3a2e15;
-          --ok: #4ade80;
-          --err: #f87171;
-          --shadow:
-            0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
-        }
-      }
-      :root[data-theme="dark"] {
-        --bg: #141210;
-        --card: #1e1b18;
-        --fg: #f2ede5;
-        --muted: #a39a8e;
-        --line: #34302a;
-        --accent: #fbbf24;
-        --accent-fg: #1a1408;
-        --accent-soft: #3a2e15;
-        --ok: #4ade80;
-        --err: #f87171;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-      }
-      body {
-        background: var(--bg);
-        color: var(--fg);
-        font:
-          15px/1.5 -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
-        min-height: 100vh;
-      }
-      .emo {
-        font-family:
-          "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-      }
-      [hidden] {
-        display: none !important;
-      }
-
-      /* Thanh tren */
-      .top {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        background: color-mix(in srgb, var(--bg) 88%, transparent);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--line);
-      }
-      .top-in {
-        max-width: 820px;
-        margin: 0 auto;
-        padding: 10px 16px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .brand {
-        font-weight: 700;
-        font-size: 16px;
-        flex: 1;
-        min-width: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .step {
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        font-size: 14px;
-        background: var(--accent);
-        color: var(--accent-fg);
-        padding: 3px 12px;
-        border-radius: 999px;
-        white-space: nowrap;
-      }
+      /* Thanh tien trinh */
       .bar {
         display: flex;
         gap: 4px;
@@ -126,9 +22,7 @@
         border: 0;
         padding: 0;
         cursor: pointer;
-        transition:
-          background 0.2s,
-          transform 0.2s;
+        transition: background 0.2s, transform 0.2s;
       }
       .seg.done {
         background: color-mix(in srgb, var(--accent) 55%, var(--line));
@@ -141,117 +35,7 @@
         cursor: default;
       }
 
-      main {
-        max-width: 820px;
-        margin: 0 auto;
-        padding: 18px 16px 48px;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: var(--shadow);
-      }
-      h1 {
-        font-size: 24px;
-        line-height: 1.25;
-        margin: 0 0 6px;
-      }
-      h2 {
-        font-size: 18px;
-        margin: 0 0 12px;
-      }
-      p {
-        margin: 0 0 12px;
-      }
-      .muted {
-        color: var(--muted);
-      }
-      .small {
-        font-size: 13px;
-      }
-
-      input,
-      textarea,
-      button {
-        font: inherit;
-        color: var(--fg);
-      }
-      input[type="text"],
-      textarea {
-        width: 100%;
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 12px;
-      }
-      textarea {
-        min-height: 150px;
-        resize: vertical;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 13px;
-      }
-      input:focus,
-      textarea:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
-        border-color: transparent;
-      }
-      label.f {
-        display: block;
-        font-weight: 600;
-        margin: 14px 0 6px;
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        min-height: 46px;
-        padding: 0 18px;
-        border-radius: 12px;
-        border: 1px solid var(--line);
-        background: var(--card);
-        cursor: pointer;
-        font-weight: 600;
-        text-decoration: none;
-        color: var(--fg);
-      }
-      .btn:hover:not(:disabled) {
-        border-color: var(--muted);
-      }
-      .btn.primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--accent-fg);
-      }
-      .btn.primary:hover:not(:disabled) {
-        filter: brightness(1.05);
-      }
-      .btn:disabled {
-        opacity: 0.4;
-        cursor: default;
-      }
-      .btn:focus-visible,
-      .seg:focus-visible,
-      .face:focus-visible,
-      .rv:focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 2px;
-      }
-      .actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 18px;
-        flex-wrap: wrap;
-      }
-      .actions .grow {
-        flex: 1;
-      }
-
-      /* Canh video */
+      /* Xem canh */
       .clip-head {
         display: flex;
         justify-content: space-between;
@@ -269,7 +53,7 @@
         color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
-      /* Gioi han kich thuoc video theo chieu cao man hinh de hang emoji luon thay duoc ma khong can cuon (PC) */
+      /* Gioi han video theo chieu cao man hinh de hang emoji luon thay duoc (PC) */
       .vbox {
         max-width: max(320px, calc((100vh - 400px) * 16 / 9));
         margin: 0 auto;
@@ -295,14 +79,12 @@
       }
       .vtools {
         display: flex;
-        justify-content: space-between;
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
         margin-top: 8px;
       }
       .yt {
-        display: inline-block;
         font-size: 13px;
         color: var(--muted);
         margin-left: auto;
@@ -310,7 +92,7 @@
       .yt:hover {
         color: var(--fg);
       }
-      .link-btn {
+      .pill {
         background: none;
         border: 1px solid var(--line);
         border-radius: 999px;
@@ -320,10 +102,10 @@
         cursor: pointer;
         min-height: 36px;
       }
-      .link-btn:hover {
+      .pill:hover {
         border-color: var(--muted);
       }
-      .link-btn.unmute {
+      .pill.hot {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--accent-fg);
@@ -351,12 +133,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition:
-          transform 0.15s,
-          border-color 0.15s,
-          background 0.15s,
-          opacity 0.15s,
-          filter 0.15s;
+        transition: transform 0.15s, border-color 0.15s, background 0.15s, opacity 0.15s, filter 0.15s;
         padding: 0;
       }
       .face:hover {
@@ -375,22 +152,22 @@
         background: var(--accent-soft);
         transform: scale(1.08);
       }
-      .scale-hint {
-        display: flex;
-        justify-content: space-between;
-        max-width: 520px;
-        margin: 6px auto 0;
-        font-size: 18px;
-        color: var(--muted);
-      }
-      .scale-hint span {
-        display: flex;
-        align-items: center;
-        gap: 4px;
+      .kbd {
         font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 16px;
+      }
+      kbd {
+        font: 12px ui-monospace, Menlo, monospace;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        padding: 0 5px;
+        background: var(--card);
       }
 
-      /* Tong ket */
+      /* Xem lai */
       .rv-list {
         display: flex;
         flex-direction: column;
@@ -411,7 +188,7 @@
       .rv:hover {
         border-color: var(--muted);
       }
-      .rv-n {
+      .num {
         font-weight: 700;
         width: 28px;
         height: 28px;
@@ -451,48 +228,36 @@
         font-weight: 600;
       }
 
-      /* Ket qua */
-      .res {
+      /* Danh sach dot */
+      .rounds {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        margin-top: 8px;
-      }
-      .res-row {
-        display: grid;
-        grid-template-columns: 28px 1fr auto;
         gap: 10px;
+      }
+      .rd {
+        display: flex;
         align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        background: var(--bg);
       }
-      .res-bar {
-        height: 10px;
-        border-radius: 999px;
-        background: var(--line);
-        overflow: hidden;
-        margin-top: 4px;
+      .rd-t {
+        flex: 1;
+        min-width: 180px;
       }
-      .res-bar i {
-        display: block;
-        height: 100%;
-        background: var(--accent);
-        border-radius: 999px;
+      .rd-t b {
+        font-size: 16px;
       }
-      .res-name {
-        font-size: 14px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .res-val {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
+      .rd-t div {
         font-size: 13px;
         color: var(--muted);
-        white-space: nowrap;
       }
-      .res-val .emo {
-        font-size: 22px;
-        vertical-align: middle;
+      .rd-a {
+        display: flex;
+        gap: 8px;
       }
 
       /* Bang xep hang */
@@ -532,11 +297,7 @@
       }
       .rk.top1 {
         border-color: var(--accent);
-        background: linear-gradient(
-          90deg,
-          var(--accent-soft),
-          var(--card) 70%
-        );
+        background: linear-gradient(90deg, var(--accent-soft), var(--card) 70%);
       }
       .rk-place {
         font-size: 18px;
@@ -549,7 +310,7 @@
         font-size: 34px;
         color: inherit;
       }
-      .rk-thumb {
+      .thumb {
         position: relative;
         display: block;
         aspect-ratio: 16 / 9;
@@ -557,13 +318,13 @@
         overflow: hidden;
         background: #000;
       }
-      .rk-thumb img {
+      .thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
       }
-      .rk-time {
+      .thumb span {
         position: absolute;
         right: 6px;
         bottom: 6px;
@@ -612,119 +373,7 @@
       .rk-dist .zero {
         opacity: 0.35;
       }
-      @media (max-width: 600px) {
-        .rank-tools {
-          width: 100%;
-        }
-        .rank-tools .btn {
-          flex: 1;
-        }
-        .rk {
-          grid-template-columns: 34px 112px 1fr;
-          gap: 10px;
-          padding: 10px;
-        }
-        .rk-place.emo {
-          font-size: 26px;
-        }
-        .rk-score b {
-          font-size: 17px;
-        }
-        .rk-dist {
-          gap: 6px;
-          font-size: 12px;
-        }
-      }
 
-      .big-emoji {
-        font-size: 64px;
-        line-height: 1;
-        margin-bottom: 8px;
-      }
-      .center {
-        text-align: center;
-      }
-      .note {
-        padding: 10px 12px;
-        border-radius: 10px;
-        background: var(--accent-soft);
-        font-size: 13px;
-        margin-top: 12px;
-      }
-      .note.err {
-        background: color-mix(in srgb, var(--err) 14%, transparent);
-        color: var(--fg);
-      }
-      .msg {
-        min-height: 20px;
-        font-size: 13px;
-        margin-top: 10px;
-      }
-      .msg.err {
-        color: var(--err);
-      }
-      .msg.ok {
-        color: var(--ok);
-      }
-      .kbd {
-        font-size: 12px;
-        color: var(--muted);
-        text-align: center;
-        margin-top: 16px;
-      }
-      kbd {
-        font:
-          12px ui-monospace,
-          Menlo,
-          monospace;
-        border: 1px solid var(--line);
-        border-bottom-width: 2px;
-        border-radius: 5px;
-        padding: 0 5px;
-        background: var(--card);
-      }
-
-      /* Tao link */
-      .parsed {
-        margin-top: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        font-size: 13px;
-      }
-      .parsed div {
-        padding: 6px 10px;
-        border-radius: 8px;
-        background: var(--bg);
-        border: 1px solid var(--line);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .parsed .bad {
-        border-color: var(--err);
-        color: var(--err);
-      }
-      .out {
-        display: flex;
-        gap: 8px;
-        margin-top: 8px;
-      }
-      .out input {
-        flex: 1;
-        font-family: ui-monospace, Menlo, monospace;
-        font-size: 12px;
-      }
-
-      button,
-      a {
-        touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-      }
-      main {
-        padding-bottom: calc(48px + env(safe-area-inset-bottom));
-      }
-      /* Man hinh cam ung: khong co hover, an goi y phim tat */
       @media (hover: none) {
         .face:hover {
           transform: none;
@@ -737,32 +386,14 @@
           display: none;
         }
       }
-      /* Dien thoai */
       @media (max-width: 600px) {
-        main {
-          padding: 10px 10px calc(32px + env(safe-area-inset-bottom));
-        }
-        .top-in {
-          padding: 8px 12px;
-        }
         .bar {
           padding: 0 12px 8px;
         }
-        .card {
-          padding: 12px;
-          border-radius: 14px;
-        }
-        h1 {
-          font-size: 20px;
-        }
-        input[type="text"],
-        textarea {
-          font-size: 16px;
-        } /* iOS khong tu phong to khi go */
         .vbox {
           max-width: none;
           margin: 0 -12px;
-        } /* video tran sat mep the */
+        }
         .ratio {
           border-radius: 0;
         }
@@ -781,27 +412,41 @@
         .actions .btn {
           flex: 1;
         }
-        .actions {
+        #scrClip .actions,
+        #scrReview .actions {
           position: sticky;
           bottom: 0;
           background: var(--card);
           padding: 10px 0 calc(4px + env(safe-area-inset-bottom));
           margin-top: 10px;
         }
-        .out {
-          flex-wrap: wrap;
-        }
-        .out input {
-          flex: 1 1 100%;
-        }
-        .out .btn {
-          flex: 1;
-        }
         .rv-e {
           font-size: 26px;
         }
+        .rank-tools,
+        .rd-a {
+          width: 100%;
+        }
+        .rank-tools .btn,
+        .rd-a .btn {
+          flex: 1;
+        }
+        .rk {
+          grid-template-columns: 34px 112px 1fr;
+          gap: 10px;
+          padding: 10px;
+        }
+        .rk-place.emo {
+          font-size: 26px;
+        }
+        .rk-score b {
+          font-size: 17px;
+        }
+        .rk-dist {
+          gap: 6px;
+          font-size: 12px;
+        }
       }
-      /* Dien thoai xoay ngang: thap, uu tien video + emoji vua man hinh */
       @media (max-height: 500px) and (orientation: landscape) {
         .vbox {
           max-width: calc((100vh - 170px) * 16 / 9);
@@ -818,35 +463,42 @@
   <body>
     <header class="top">
       <div class="top-in">
-        <div class="brand" id="hdrTitle">Vote cảnh vui</div>
+        <a class="brand" id="hdrTitle" href="/vote">Moments Vote</a>
         <div class="step" id="hdrStep" hidden></div>
       </div>
       <div class="bar" id="bar" hidden></div>
     </header>
 
     <main>
-      <!-- Man hinh mo dau -->
+      <section id="scrLoading">
+        <div class="card center">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="muted" id="loadingText">Đang tải…</p>
+        </div>
+      </section>
+
+      <!-- /vote : danh sach dot -->
+      <section id="scrList" hidden>
+        <div class="card">
+          <h1>🎬 Moments Vote</h1>
+          <p class="muted">Chọn một đợt để vote hoặc xem bảng xếp hạng.</p>
+          <div class="rounds" id="roundList"></div>
+          <div class="msg" id="listMsg"></div>
+        </div>
+      </section>
+
       <section id="scrIntro" hidden>
         <div class="card">
           <div class="big-emoji emo" aria-hidden="true">🤣</div>
           <h1 id="introTitle"></h1>
           <p class="muted" id="introSub"></p>
           <label class="f" for="name">Tên hoặc nickname của bạn</label>
-          <input
-            id="name"
-            type="text"
-            maxlength="40"
-            autocomplete="nickname"
-            placeholder="Ví dụ: Khang Gí"
-          />
-          <div class="actions">
-            <button class="btn primary grow" id="btnStart">Bắt đầu xem</button>
-          </div>
+          <input id="name" type="text" maxlength="40" autocomplete="nickname" placeholder="Ví dụ: Khang Gí" />
+          <div class="actions"><button class="btn primary grow" id="btnStart">Bắt đầu xem</button></div>
           <div class="msg err" id="introMsg"></div>
         </div>
       </section>
 
-      <!-- Man hinh xem tung canh -->
       <section id="scrClip" hidden>
         <div class="card">
           <div class="clip-head">
@@ -856,42 +508,21 @@
           <div class="vbox">
             <div class="ratio" id="player"></div>
             <div class="vtools">
-              <button class="link-btn unmute" id="btnUnmute" hidden>
-                🔇 Bật tiếng
-              </button>
-              <button class="link-btn" id="btnReplay" hidden>
-                ↺ Xem lại đoạn
-              </button>
-              <a
-                class="yt"
-                id="clipLink"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Không xem được? Mở trên YouTube ↗</a
-              >
+              <button class="pill hot" id="btnUnmute" hidden>🔇 Bật tiếng</button>
+              <button class="pill" id="btnReplay" hidden>↺ Xem lại đoạn</button>
+              <a class="yt" id="clipLink" target="_blank" rel="noopener noreferrer">Không xem được? Mở trên YouTube ↗</a>
             </div>
           </div>
           <div class="ask">Cảnh này vui cỡ nào?</div>
-          <div
-            class="faces"
-            id="faces"
-            role="radiogroup"
-            aria-label="Độ buồn cười"
-          ></div>
+          <div class="faces" id="faces" role="radiogroup" aria-label="Độ buồn cười"></div>
           <div class="actions">
             <button class="btn" id="btnPrev">← Trước</button>
-            <button class="btn primary grow" id="btnNext" disabled>
-              Tiếp →
-            </button>
+            <button class="btn primary grow" id="btnNext" disabled>Tiếp →</button>
           </div>
-          <div class="kbd">
-            Phím tắt: <kbd>1</kbd>–<kbd>5</kbd> chọn mặt, <kbd>Enter</kbd> tiếp,
-            <kbd>←</kbd> quay lại
-          </div>
+          <div class="kbd">Phím tắt: <kbd>1</kbd>–<kbd>5</kbd> chọn mặt, <kbd>Enter</kbd> tiếp, <kbd>←</kbd> quay lại</div>
         </div>
       </section>
 
-      <!-- Man hinh tong ket truoc khi gui -->
       <section id="scrReview" hidden>
         <div class="card">
           <h2>Xem lại trước khi gửi</h2>
@@ -902,24 +533,14 @@
             <button class="btn primary grow" id="btnSend">Gửi kết quả</button>
           </div>
           <div class="msg" id="sendMsg"></div>
-          <div id="fallback" hidden>
-            <div class="note err">
-              Trang chưa được nối với Google Sheet. Bấm nút dưới để sao chép kết
-              quả rồi gửi cho người tổ chức.
-            </div>
-            <div class="actions">
-              <button class="btn" id="btnCopyResult">Sao chép kết quả</button>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- Man hinh da gui -->
       <section id="scrDone" hidden>
         <div class="card center">
           <div class="big-emoji emo" aria-hidden="true">🎉</div>
           <h1>Cảm ơn <span id="doneName"></span>!</h1>
-          <p class="muted" id="doneSub">Kết quả của bạn đã được gửi.</p>
+          <p class="muted" id="doneSub"></p>
           <div class="actions" style="justify-content: center">
             <button class="btn" id="btnRevote">Vote lại</button>
             <a class="btn primary" id="btnResults">🏆 Xem bảng xếp hạng</a>
@@ -927,7 +548,18 @@
         </div>
       </section>
 
-      <!-- Man hinh bang xep hang (#kq=...) -->
+      <section id="scrClosed" hidden>
+        <div class="card center">
+          <div class="big-emoji emo" aria-hidden="true">🔒</div>
+          <h1>Đợt vote đã kết thúc</h1>
+          <p class="muted" id="closedSub"></p>
+          <div class="actions" style="justify-content: center">
+            <a class="btn primary" id="closedRank">🏆 Xem bảng xếp hạng</a>
+            <a class="btn" href="/vote">Các đợt khác</a>
+          </div>
+        </div>
+      </section>
+
       <section id="scrRank" hidden>
         <div class="card rank-head">
           <div>
@@ -943,125 +575,25 @@
         <div class="msg" id="rankMsg"></div>
       </section>
 
-      <!-- Man hinh tao link (cho nguoi to chuc) -->
-      <section id="scrAdmin" hidden>
-        <div class="card">
-          <h1>Tạo đợt vote mới</h1>
-          <p class="muted small">
-            Dán link YouTube có mốc thời gian, mỗi dòng một cảnh. Sau link có
-            thể ghi thời lượng đoạn (có đơn vị, ví dụ <code>12s</code>,
-            <code>1m5s</code>) rồi ghi chú. Đoạn sẽ tự quay lại mốc đầu và lặp
-            lại. Ví dụ:<br />
-            <code
-              >https://www.youtube.com/live/6Tym9sWcALU?t=7043 12s Đoạn té
-              ghế</code
-            >
-          </p>
-          <label class="f" for="admTitle">Tên đợt</label>
-          <input
-            id="admTitle"
-            type="text"
-            maxlength="80"
-            placeholder="Ví dụ: Vote tuần 48"
-          />
-          <label class="f" for="admDur">Thời lượng mặc định (giây)</label>
-          <input
-            id="admDur"
-            type="text"
-            inputmode="numeric"
-            maxlength="5"
-            placeholder="Để trống = phát tự do, không lặp"
-          />
-          <label class="f" for="admLinks">Các cảnh</label>
-          <textarea
-            id="admLinks"
-            spellcheck="false"
-            placeholder="https://youtu.be/xxxxxxxxxxx?t=123&#10;https://www.youtube.com/live/xxxxxxxxxxx?t=7043 15s ghi chú"
-          ></textarea>
-          <div class="parsed" id="admParsed"></div>
-          <div class="actions">
-            <button class="btn primary grow" id="btnMake" disabled>
-              Tạo link vote
-            </button>
-          </div>
-          <div id="admOut" hidden>
-            <label class="f" for="admUrl">Gửi link này cho mọi người</label>
-            <div class="out">
-              <input id="admUrl" type="text" readonly />
-              <button class="btn" id="btnCopy">Sao chép</button>
-              <a class="btn" id="btnOpen" target="_blank" rel="noopener"
-                >Mở thử</a
-              >
-            </div>
-            <label class="f" for="admRankUrl">Link xem bảng xếp hạng</label>
-            <div class="out">
-              <input id="admRankUrl" type="text" readonly />
-              <button class="btn" id="btnCopyRank">Sao chép</button>
-            </div>
-            <p class="muted small" style="margin-top: 8px">
-              Mã đợt: <b id="admRound"></b>. Kết quả trong Google Sheet được gom
-              theo mã này.
-            </p>
-            <label class="f" for="admCode">Muốn link ngắn (/vote/tên-đợt)?</label>
-            <p class="muted small">
-              Thêm đoạn này vào <code>ROUNDS</code> trong
-              <code>public/vote.html</code> (đổi <code>ten-dot</code>), rồi
-              deploy.
-            </p>
-            <textarea id="admCode" readonly spellcheck="false" style="min-height: 120px"></textarea>
-            <div class="actions">
-              <button class="btn" id="btnCopyCode">Sao chép đoạn code</button>
-            </div>
-          </div>
-          <div class="note err" id="admWarn" hidden>
-            Chưa điền <code>SCRIPT_URL</code> trong file này nên người vote chưa
-            gửi được kết quả lên Google Sheet. Xem hướng dẫn trong
-            <code>vote_apps_script.gs</code>.
-          </div>
-        </div>
-      </section>
-
       <section id="scrError" hidden>
         <div class="card center">
           <div class="big-emoji emo" aria-hidden="true">😵</div>
-          <h1 id="errTitle">Link vote bị lỗi</h1>
-          <p class="muted" id="errText">
-            Link có thể bị cắt mất một phần khi sao chép. Hãy xin lại link từ
-            người tổ chức.
-          </p>
+          <h1 id="errTitle"></h1>
+          <p class="muted" id="errText"></p>
+          <div class="actions" style="justify-content: center">
+            <a class="btn" href="/vote">Xem các đợt vote</a>
+          </div>
         </div>
       </section>
     </main>
 
     <script>
       // ===== Cau hinh =====
-      // Dan URL Web App cua Apps Script (ket thuc bang /exec) vao day. Xem vote_apps_script.gs.
+      // URL Web App cua Apps Script (ket thuc bang /exec). Code script: scripts/vote-apps-script.gs
       const SCRIPT_URL =
         "https://script.google.com/macros/s/AKfycbzWrFdeFqZtMPIHdUx-1_1CChv6sOvyGgR-Zvz79FIYFsNopR7ZYlmvYRazMv_pqK4GRQ/exec";
-      // Cho nguoi vote xem diem trung binh sau khi gui
-      const SHOW_RESULTS = true;
 
-      // ===== Cac dot vote co link ngan =====
-      // Link vote:      https://aresvn.vercel.app/vote/<ten>
-      // Bang xep hang:  https://aresvn.vercel.app/vote/<ten>/ketqua
-      // Moi canh: [ID video, giay bat dau, ghi chu, so giay lap (0 = khong lap)]
-      // "r" la ma dot ghi vao Google Sheet: KHONG doi sau khi da co nguoi vote.
-      const ROUNDS = {
-        "flash-moments": {
-          r: "20261129-fm01",
-          t: "Flash Moments Rating #1",
-          c: [
-            ["7ms30aeNgCQ", 2115, "", 10], // youtube.com/live/7ms30aeNgCQ?t=2115
-            ["Xx1Iw1RLg2Y", 3588, "", 10], // youtube.com/live/Xx1Iw1RLg2Y?t=3588
-            ["Xx1Iw1RLg2Y", 6065, "", 10], // youtube.com/live/Xx1Iw1RLg2Y?t=6065
-            ["O3XTwAjXF0w", 1250, "", 10], // youtube.com/live/O3XTwAjXF0w?t=1250
-            ["c8q1jVHhyrQ", 3174, "", 10], // youtube.com/live/c8q1jVHhyrQ?t=3174
-            ["uMWf36914L4", 7150, "", 10], // youtu.be/uMWf36914L4?t=7150
-            ["F_-GrLn9YLg", 200, "", 10], // youtube.com/watch?v=F_-GrLn9YLg&t=200
-            ["TrBvdxouSKA", 1662, "", 10], // youtube.com/live/TrBvdxouSKA?t=1662
-          ],
-        },
-      };
+      // Danh sach dot va canh nam trong Google Sheet (tab Rounds, Clips), quan ly o /vote/admin.
 
       const SCALE = [
         { e: "😐", label: "Không vui" },
@@ -1070,23 +602,32 @@
         { e: "😆", label: "Rất vui" },
         { e: "🤣", label: "Cực vui" },
       ];
-
+      const SCREENS = ["scrLoading", "scrList", "scrIntro", "scrClip", "scrReview", "scrDone", "scrClosed", "scrRank", "scrError"];
       const $ = (id) => document.getElementById(id);
-      const SCREENS = [
-        "scrIntro",
-        "scrClip",
-        "scrReview",
-        "scrDone",
-        "scrAdmin",
-        "scrError",
-        "scrRank",
-      ];
 
-      let round = null; // { r, t, c: [[id, sec, note], ...] }
-      let st = null; // trang thai nguoi vote cho dot nay
-      let idx = 0;
+      let slug = null; // duong dan dot (/vote/<slug>)
+      let round = null; // { slug, r, title, status, clips: [{ id, v, s, d, note }] }
+      let st = null; // trang thai nguoi vote cho dot nay (luu trong may)
+      let idx = 0; // canh dang xem
+      let rankTimer = null;
 
-      // ---- Luu tru cuc bo (co the khong dung duoc o che do an danh) ----
+      // ---- Goi Apps Script ----
+      async function apiGet(params) {
+        const r = await fetch(SCRIPT_URL + "?" + new URLSearchParams(params));
+        return r.json();
+      }
+      async function apiPost(body) {
+        // text/plain de khong bi preflight CORS; Apps Script doc chuoi JSON
+        const r = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body),
+        });
+        return r.json();
+      }
+      const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+      // ---- Luu tru trong may ----
       function lsGet(k) {
         try {
           return JSON.parse(localStorage.getItem(k));
@@ -1099,91 +640,47 @@
           localStorage.setItem(k, JSON.stringify(v));
         } catch (e) {}
       }
+      const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
       function voterId() {
         let v = lsGet("ytk-vote-voter");
-        if (!v) {
-          v =
-            Math.random().toString(36).slice(2, 10) +
-            Date.now().toString(36).slice(-4);
-          lsSet("ytk-vote-voter", v);
-        }
+        if (!v) lsSet("ytk-vote-voter", (v = rid()));
         return v;
       }
       function saveState() {
         if (round) lsSet("ytk-vote:" + round.r, st);
       }
 
-      // ---- Ma hoa du lieu dot vote vao link ----
-      function b64e(obj) {
-        const bytes = new TextEncoder().encode(JSON.stringify(obj));
-        let bin = "";
-        bytes.forEach((b) => (bin += String.fromCharCode(b)));
-        return btoa(bin)
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_")
-          .replace(/=+$/, "");
-      }
-      function b64d(s) {
-        const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
-        return JSON.parse(
-          new TextDecoder().decode(
-            Uint8Array.from(bin, (c) => c.charCodeAt(0)),
-          ),
-        );
-      }
-
-      // ---- YouTube ----
-      function parseT(t) {
-        if (!t) return 0;
-        t = String(t).trim();
-        if (/^\d+s?$/.test(t)) return parseInt(t, 10);
-        const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
-        return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
-      }
-      function parseYt(raw) {
-        let u;
-        try {
-          u = new URL(raw.trim());
-        } catch (e) {
-          return null;
-        }
-        const host = u.hostname.replace(/^(www|m)\./, "");
-        let id = null;
-        if (host === "youtu.be") id = u.pathname.split("/")[1];
-        else if (
-          host === "youtube.com" ||
-          host.endsWith(".youtube.com") ||
-          host === "youtube-nocookie.com"
-        ) {
-          if (u.pathname === "/watch") id = u.searchParams.get("v");
-          else {
-            const m = u.pathname.match(/^\/(?:live|shorts|embed|v)\/([^/]+)/);
-            if (m) id = m[1];
-          }
-        }
-        if (!id || !/^[\w-]{11}$/.test(id)) return null;
-        const t =
-          u.searchParams.get("t") ||
-          u.searchParams.get("start") ||
-          (u.hash.match(/t=([^&]+)/) || [])[1];
-        return { id, sec: parseT(t) };
-      }
+      // ---- Tien ich ----
       function hms(sec) {
         const h = Math.floor(sec / 3600),
           m = Math.floor((sec % 3600) / 60),
           s = sec % 60;
-        return (
-          (h ? h + ":" + String(m).padStart(2, "0") : m) +
-          ":" +
-          String(s).padStart(2, "0")
-        );
+        return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
       }
-      const watchUrl = (c) => `https://youtu.be/${c[0]}?t=${c[1]}`;
-      const clipName = (c, i) => c[2] || `Cảnh ${i + 1}`;
+      const watchUrl = (c) => `https://youtu.be/${c.v}?t=${c.s}`;
+      const clipName = (c, i) => c.note || `Cảnh ${i + 1}`;
+      const voteUrl = () => `/vote/${encodeURIComponent(slug)}`;
+      const rankUrl = () => `/vote/${encodeURIComponent(slug)}/ketqua`;
+      const scoreAt = (i) => (st && round.clips[i] ? st.scores[round.clips[i].id] || 0 : 0);
 
-      // ---- Trinh phat ----
-      // Dung YouTube IFrame API de phat dung doan [start, start + dur) va tu quay lai dau doan.
-      // Neu API khong tai duoc thi dung iframe thuong (co start/end nhung khong tu lap).
+      function screen(name) {
+        SCREENS.forEach((s) => ($(s).hidden = s !== name));
+        const voting = name === "scrClip" || name === "scrReview";
+        $("bar").hidden = !voting;
+        $("hdrStep").hidden = !voting;
+        if (name !== "scrClip") clearPlayer();
+        if (name !== "scrRank") clearInterval(rankTimer);
+        window.scrollTo(0, 0);
+      }
+      function showError(title, text) {
+        $("errTitle").textContent = title;
+        $("errText").textContent = text;
+        screen("scrError");
+      }
+
+      // ================= Trinh phat =================
+      // YouTube IFrame API: phat dung doan [s, s + d) va tu quay lai dau doan.
+      // API khong tai duoc thi dung iframe thuong (co start/end, khong tu lap).
       let ytPlayer = null,
         loopTimer = null,
         fbTimer = null,
@@ -1219,8 +716,7 @@
       function mountPlayer(c) {
         clearPlayer();
         if (apiReady()) return mountApi(c);
-        // Cho API toi da 3 giay roi chuyen sang iframe thuong
-        pending = c;
+        pending = c; // cho API toi da 3 giay
         fbTimer = setTimeout(() => {
           if (pending === c) {
             pending = null;
@@ -1229,7 +725,6 @@
         }, 3000);
       }
 
-      // Hien nut "Bat tieng" khi video dang bi tat tieng
       function syncMute() {
         let muted = false;
         try {
@@ -1244,26 +739,18 @@
           ytPlayer.playVideo();
         } catch (e) {}
         $("btnUnmute").hidden = true;
-        // Kiem tra lai: neu trinh duyet van giu tat tieng thi hien lai nut
         setTimeout(syncMute, 800);
       }
 
       function mountApi(c) {
-        const start = c[1],
-          end = c[3] ? c[1] + c[3] : 0;
+        const end = c.d ? c.s + c.d : 0;
         const box = document.createElement("div");
         $("player").appendChild(box);
-        const vars = {
-          start,
-          autoplay: 1,
-          rel: 0,
-          playsinline: 1,
-          modestbranding: 1,
-        };
+        const vars = { start: c.s, autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 };
         if (location.protocol.startsWith("http")) vars.origin = location.origin;
         ytPlayer = new YT.Player(box, {
           host: "https://www.youtube-nocookie.com",
-          videoId: c[0],
+          videoId: c.v,
           width: "100%",
           height: "100%",
           playerVars: vars,
@@ -1271,10 +758,10 @@
             onReady: (e) => {
               const p = e.target;
               try {
-                p.getIframe().title = c[2] || "Video";
+                p.getIframe().title = c.note || "Video";
               } catch (x) {}
-              // Tu phat. Trinh duyet (nhat la dien thoai) hay chan tu phat CO TIENG,
-              // nen sau 1.5s ma video chua chay thi tat tieng roi phat lai.
+              // Tu phat co tieng truoc. Trinh duyet chan (thuong la dien thoai)
+              // thi sau 1.5s tat tieng roi phat lai, hien nut "Bat tieng".
               p.playVideo();
               setTimeout(() => {
                 if (ytPlayer !== p) return;
@@ -1287,7 +774,6 @@
               }, 1500);
             },
             onStateChange: (e) => {
-              // Video het han (doan nam cuoi video) -> quay lai dau doan
               if (end && e.data === YT.PlayerState.ENDED) replay();
               if (e.data === YT.PlayerState.PLAYING) syncMute();
             },
@@ -1296,10 +782,7 @@
         if (end) {
           loopTimer = setInterval(() => {
             try {
-              const t =
-                ytPlayer && ytPlayer.getCurrentTime
-                  ? ytPlayer.getCurrentTime()
-                  : 0;
+              const t = ytPlayer && ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
               if (t >= end) replay();
             } catch (e) {}
           }, 200);
@@ -1308,68 +791,166 @@
 
       function mountIframe(c) {
         const f = document.createElement("iframe");
-        const end = c[3] ? `&end=${c[1] + c[3]}` : "";
-        f.src = `https://www.youtube-nocookie.com/embed/${c[0]}?start=${c[1]}${end}&autoplay=1&rel=0&playsinline=1`;
-        f.allow =
-          "accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
+        const end = c.d ? `&end=${c.s + c.d}` : "";
+        f.src = `https://www.youtube-nocookie.com/embed/${c.v}?start=${c.s}${end}&autoplay=1&rel=0&playsinline=1`;
+        f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
         f.allowFullscreen = true;
         f.referrerPolicy = "strict-origin-when-cross-origin";
-        f.title = c[2] || "Video";
+        f.title = c.note || "Video";
         $("player").innerHTML = "";
         $("player").appendChild(f);
       }
 
       function replay() {
-        const c = round && round.c[idx];
+        const c = round && round.clips[idx];
         if (!c) return;
         if (ytPlayer) {
           if (ytPlayer.seekTo) {
-            ytPlayer.seekTo(c[1], true);
+            ytPlayer.seekTo(c.s, true);
             ytPlayer.playVideo();
-          } // chua san sang thi bo qua
+          }
         } else if (!pending) {
           mountIframe(c);
         }
       }
 
-      // ---- Chuyen man hinh ----
-      function screen(name) {
-        SCREENS.forEach((s) => ($(s).hidden = s !== name));
-        const voting = name === "scrClip" || name === "scrReview";
-        $("bar").hidden = !voting;
-        $("hdrStep").hidden = !voting;
-        if (name !== "scrClip") clearPlayer(); // dung video khi roi man hinh
-        window.scrollTo(0, 0);
+      // ================= Danh sach dot (/vote) =================
+      async function showList() {
+        document.title = "Moments Vote";
+        $("loadingText").textContent = "Đang tải danh sách đợt vote…";
+        screen("scrLoading");
+        let d;
+        try {
+          d = await apiGet({ action: "rounds" });
+        } catch (e) {
+          return showError("Không tải được danh sách", "Kiểm tra mạng rồi tải lại trang.");
+        }
+        screen("scrList");
+        const box = $("roundList");
+        box.textContent = "";
+        const list = (d && d.rounds) || [];
+        $("listMsg").textContent = list.length ? "" : "Chưa có đợt vote nào.";
+        list.forEach((R) => {
+          const el = document.createElement("div");
+          el.className = "rd";
+          el.innerHTML = `<div class="rd-t"><b></b> <span class="badge"></span><div></div></div><div class="rd-a"></div>`;
+          el.querySelector("b").textContent = R.title;
+          const badge = el.querySelector(".badge");
+          badge.textContent = R.status === "open" ? "Đang mở" : "Đã đóng";
+          badge.classList.add(R.status);
+          el.querySelector(".rd-t div").textContent = `${R.clips} cảnh · ${R.voters} người đã vote`;
+          const a = el.querySelector(".rd-a");
+          const base = "/vote/" + encodeURIComponent(R.slug);
+          if (R.status === "open") a.insertAdjacentHTML("beforeend", `<a class="btn primary" href="${base}">Vote</a>`);
+          a.insertAdjacentHTML("beforeend", `<a class="btn" href="${base}/ketqua">🏆 Xếp hạng</a>`);
+          box.appendChild(el);
+        });
       }
 
+      // ================= Mo mot dot =================
+      function route() {
+        const parts = location.pathname.split("/").filter(Boolean);
+        let s = parts[0] === "vote" ? parts[1] : null;
+        let view = parts[2] === "ketqua" ? "kq" : "v";
+        // Du phong khi mo thang /vote.html?dot=<slug>[&ketqua]
+        const q = new URLSearchParams(location.search);
+        if (!s && q.get("dot")) {
+          s = q.get("dot");
+          if (q.has("ketqua")) view = "kq";
+        }
+        return { slug: s ? decodeURIComponent(s).toLowerCase() : null, view };
+      }
+
+      async function init() {
+        const r = route();
+        slug = r.slug;
+        if (!slug) return showList();
+        $("loadingText").textContent = "Đang tải đợt vote…";
+        screen("scrLoading");
+        let d;
+        try {
+          d = await apiGet({ action: "round", slug });
+        } catch (e) {
+          return showError("Không tải được đợt vote", "Kiểm tra mạng rồi tải lại trang.");
+        }
+        if (!d || !d.ok || !d.round) {
+          return showError("Không tìm thấy đợt vote", `Không có đợt nào ở đường dẫn "${slug}". Kiểm tra lại link hoặc hỏi người tổ chức.`);
+        }
+        round = d.round;
+        $("hdrTitle").textContent = round.title;
+        document.title = round.title;
+        if (!round.clips.length) return showError("Đợt này chưa có cảnh nào", "Người tổ chức chưa thêm cảnh, quay lại sau nhé.");
+        if (r.view === "kq") return showRank();
+        if (round.status !== "open") return showClosed();
+        loadState();
+        if (st.submittedAt) return showDone();
+        if (st.started) {
+          const miss = round.clips.findIndex((c) => !st.scores[c.id]);
+          return miss === -1 ? showReview() : showClip(miss);
+        }
+        $("introTitle").textContent = round.title;
+        $("introSub").textContent = `${round.clips.length} cảnh. Xem từng cảnh rồi chọn mặt cười hợp nhất, từ ${SCALE[0].e} đến ${SCALE[4].e}.`;
+        $("name").value = st.name;
+        screen("scrIntro");
+      }
+
+      function loadState() {
+        const s = lsGet("ytk-vote:" + round.r) || {};
+        st = {
+          name: s.name || lsGet("ytk-vote-name") || "",
+          voter: voterId(),
+          started: !!s.started,
+          submittedAt: s.submittedAt || null,
+          sid: s.sid || null,
+          scores: s.scores && !Array.isArray(s.scores) ? s.scores : {},
+        };
+        // Bo diem cua canh da bi xoa khoi dot
+        const ids = new Set(round.clips.map((c) => c.id));
+        Object.keys(st.scores).forEach((k) => {
+          if (!ids.has(k)) delete st.scores[k];
+        });
+      }
+
+      function start() {
+        const name = $("name").value.trim();
+        if (!name) {
+          $("introMsg").textContent = "Nhập tên trước đã nhé.";
+          $("name").focus();
+          return;
+        }
+        st.name = name;
+        st.started = true;
+        lsSet("ytk-vote-name", name);
+        saveState();
+        showClip(0);
+      }
+
+      function showClosed() {
+        $("closedSub").textContent = `"${round.title}" không nhận vote nữa.`;
+        $("closedRank").href = rankUrl();
+        screen("scrClosed");
+      }
+
+      // ---- Thanh tien trinh ----
       function renderBar() {
         const bar = $("bar");
         bar.textContent = "";
-        const n = round.c.length;
-        const firstMissing = st.scores.findIndex((s) => !s);
+        const n = round.clips.length;
+        const firstMissing = round.clips.findIndex((c) => !st.scores[c.id]);
         const reach = firstMissing === -1 ? n - 1 : firstMissing;
         for (let i = 0; i < n; i++) {
           const b = document.createElement("button");
-          b.className =
-            "seg" +
-            (st.scores[i] ? " done" : "") +
-            (i === idx && !$("scrClip").hidden ? " cur" : "");
-          b.setAttribute(
-            "aria-label",
-            `Cảnh ${i + 1}` +
-              (st.scores[i]
-                ? ` – đã chọn ${SCALE[st.scores[i] - 1].label}`
-                : ""),
-          );
+          const v = scoreAt(i);
+          b.className = "seg" + (v ? " done" : "") + (i === idx && !$("scrClip").hidden ? " cur" : "");
+          b.setAttribute("aria-label", `Cảnh ${i + 1}` + (v ? ` – đã chọn ${SCALE[v - 1].label}` : ""));
           b.disabled = i > reach;
           b.addEventListener("click", () => showClip(i));
           bar.appendChild(b);
         }
       }
 
-      // ---- Man hinh xem canh ----
+      // ---- Xem tung canh ----
       function buildFaces() {
-        const box = $("faces");
         SCALE.forEach((s, i) => {
           const b = document.createElement("button");
           b.className = "face emo";
@@ -1378,24 +959,20 @@
           b.setAttribute("aria-label", s.label);
           b.setAttribute("role", "radio");
           b.addEventListener("click", () => pick(i + 1));
-          box.appendChild(b);
+          $("faces").appendChild(b);
         });
       }
 
       function showClip(i) {
         idx = i;
-        st.idx = i;
-        saveState();
         screen("scrClip");
-        const c = round.c[i],
-          n = round.c.length;
+        const c = round.clips[i],
+          n = round.clips.length;
         $("hdrStep").textContent = `${i + 1}/${n}`;
         $("clipNote").textContent = clipName(c, i);
-        $("clipTime").textContent = c[3]
-          ? `${hms(c[1])} → ${hms(c[1] + c[3])} · tự lặp`
-          : "Mốc " + hms(c[1]);
+        $("clipTime").textContent = c.d ? `${hms(c.s)} → ${hms(c.s + c.d)} · tự lặp` : "Mốc " + hms(c.s);
         $("clipLink").href = watchUrl(c);
-        $("btnReplay").hidden = !c[3];
+        $("btnReplay").hidden = !c.d;
         mountPlayer(c);
         $("btnPrev").disabled = i === 0;
         $("btnNext").textContent = i === n - 1 ? "Xem lại & gửi →" : "Tiếp →";
@@ -1404,7 +981,7 @@
       }
 
       function renderFaces() {
-        const v = st.scores[idx] || 0;
+        const v = scoreAt(idx);
         $("faces").classList.toggle("has", !!v);
         [...$("faces").children].forEach((b, i) => {
           b.classList.toggle("on", v === i + 1);
@@ -1414,164 +991,137 @@
       }
 
       function pick(v) {
-        st.scores[idx] = v;
+        st.scores[round.clips[idx].id] = v;
         saveState();
         renderFaces();
         renderBar();
       }
-
       function next() {
-        if (!st.scores[idx]) return;
-        if (idx < round.c.length - 1) showClip(idx + 1);
+        if (!scoreAt(idx)) return;
+        if (idx < round.clips.length - 1) showClip(idx + 1);
         else showReview();
       }
       function prev() {
         if (idx > 0) showClip(idx - 1);
       }
 
-      // ---- Man hinh tong ket ----
+      // ---- Xem lai & gui ----
       function showReview() {
         screen("scrReview");
         $("hdrStep").textContent = "Gửi";
         renderBar();
         const list = $("rvList");
         list.textContent = "";
-        round.c.forEach((c, i) => {
-          const s = st.scores[i];
+        round.clips.forEach((c, i) => {
+          const s = scoreAt(i);
           const b = document.createElement("button");
           b.className = "rv" + (s ? "" : " miss");
-          b.innerHTML = `<span class="rv-n"></span><span class="rv-t"><b></b><span></span></span><span class="rv-e emo"></span>`;
-          b.querySelector(".rv-n").textContent = i + 1;
+          b.innerHTML = `<span class="num"></span><span class="rv-t"><b></b><span></span></span><span class="rv-e emo"></span>`;
+          b.querySelector(".num").textContent = i + 1;
           b.querySelector(".rv-t b").textContent = clipName(c, i);
-          b.querySelector(".rv-t span").textContent = "Mốc " + hms(c[1]);
-          b.querySelector(".rv-e").textContent = s
-            ? SCALE[s - 1].e
-            : "Chưa chọn";
-          if (s)
-            b.setAttribute(
-              "aria-label",
-              `Cảnh ${i + 1}: ${SCALE[s - 1].label}. Bấm để sửa`,
-            );
+          b.querySelector(".rv-t span").textContent = "Mốc " + hms(c.s);
+          b.querySelector(".rv-e").textContent = s ? SCALE[s - 1].e : "Chưa chọn";
+          if (s) b.setAttribute("aria-label", `Cảnh ${i + 1}: ${SCALE[s - 1].label}. Bấm để sửa`);
           b.addEventListener("click", () => showClip(i));
           list.appendChild(b);
         });
-        const ready =
-          st.scores.length === round.c.length && st.scores.every(Boolean);
-        $("btnSend").disabled = !ready;
+        $("btnSend").disabled = !round.clips.every((c) => st.scores[c.id]);
+        $("btnSend").textContent = "Gửi kết quả";
         $("sendMsg").textContent = "";
         $("sendMsg").className = "msg";
-        $("fallback").hidden = true;
-      }
-
-      function payload() {
-        return {
-          round: round.r,
-          title: round.t,
-          name: st.name,
-          voter: st.voter,
-          votes: round.c.map((c, i) => ({
-            i: i + 1,
-            url: watchUrl(c),
-            note: c[2] || "",
-            score: st.scores[i],
-            emoji: SCALE[st.scores[i] - 1].e,
-          })),
-        };
       }
 
       async function send() {
         const msg = $("sendMsg");
-        if (!SCRIPT_URL) {
-          msg.textContent = "";
-          $("fallback").hidden = false;
-          return;
-        }
+        // Ma luot gui: gui lai bao nhieu lan cung chi ghi 1 lan
+        if (!st.sid) st.sid = rid();
+        saveState();
+        const body = {
+          action: "vote",
+          slug,
+          sid: st.sid,
+          name: st.name,
+          voter: st.voter,
+          votes: round.clips.map((c) => ({ id: c.id, score: st.scores[c.id] })),
+        };
         $("btnSend").disabled = true;
         $("btnBack").disabled = true;
         msg.className = "msg";
         msg.textContent = "Đang gửi…";
-        try {
-          // no-cors: Apps Script khong tra header CORS cho POST, nhung du lieu van duoc ghi
-          await fetch(SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload()),
-          });
-          st.submittedAt = new Date().toISOString();
-          saveState();
-          showDone();
-        } catch (e) {
-          msg.className = "msg err";
-          msg.textContent = "Gửi không được, kiểm tra mạng rồi thử lại.";
-          $("btnSend").disabled = false;
-        } finally {
-          $("btnBack").disabled = false;
+        let err = "";
+        for (let attempt = 0; attempt < 4; attempt++) {
+          if (attempt) {
+            msg.textContent = `Máy chủ đang bận, đang thử lại (${attempt}/3)…`;
+            await sleep(1200 * 2 ** (attempt - 1) + Math.random() * 800);
+          }
+          try {
+            const d = await apiPost(body);
+            if (d && d.ok) return sent();
+            err = (d && d.error) || "";
+            if (err === "closed" || err === "not_found") break;
+          } catch (e) {
+            // Khong doc duoc phan hoi: hoi lai xem luot gui da vao Sheet chua
+            err = "network";
+            try {
+              const c = await apiGet({ action: "check", sid: st.sid });
+              if (c && c.found) return sent();
+            } catch (x) {}
+          }
         }
+        $("btnBack").disabled = false;
+        $("btnSend").disabled = false;
+        $("btnSend").textContent = "Gửi lại";
+        msg.className = "msg err";
+        msg.textContent =
+          err === "closed"
+            ? "Đợt vote này vừa đóng, không gửi được nữa."
+            : err === "not_found"
+              ? "Đợt vote này không còn nữa."
+              : "Chưa gửi được. Kiểm tra mạng rồi bấm Gửi lại (lựa chọn của bạn vẫn được giữ).";
       }
 
-      // ---- Man hinh da gui ----
+      function sent() {
+        st.submittedAt = new Date().toISOString();
+        st.sid = null;
+        saveState();
+        showDone();
+      }
+
       function showDone() {
         screen("scrDone");
         $("doneName").textContent = st.name;
-        $("doneSub").textContent =
-          `Bạn đã vote ${round.c.length} cảnh của "${round.t}".`;
-        $("btnResults").hidden = !(SHOW_RESULTS && SCRIPT_URL);
+        $("doneSub").textContent = `Bạn đã vote ${round.clips.length} cảnh của "${round.title}".`;
         $("btnResults").href = rankUrl();
       }
 
-      // ---- Bang xep hang ----
-      // Cung du lieu voi link vote, chi doi "#v=" thanh "#kq=".
-      // Chi hien anh thumbnail + link YouTube, khong nhung video (khong phat tieng).
-      let hashData = ""; // du lieu dot khi dung link dai (#v=...)
-      let slug = null; // ten dot khi dung link ngan (/vote/<ten>)
-      function voteUrl() {
-        return slug
-          ? `${location.origin}/vote/${slug}`
-          : linkFor("v", hashData);
-      }
-      function rankUrl() {
-        return slug
-          ? `${location.origin}/vote/${slug}/ketqua`
-          : linkFor("kq", hashData);
-      }
-      let rankTimer = null;
-      const linkFor = (key, data) =>
-        location.href.split("#")[0] + "#" + key + "=" + data;
-
+      // ================= Bang xep hang =================
+      // Chi hien thumbnail + link YouTube, khong nhung video (khong phat tieng).
       function showRank() {
         screen("scrRank");
-        $("rankTitle").textContent = "🏆 " + round.t;
-        $("rankSub").textContent = `${round.c.length} cảnh · đang tải…`;
+        document.title = "Kết quả · " + round.title;
+        $("rankTitle").textContent = "🏆 " + round.title;
+        $("rankSub").textContent = `${round.clips.length} cảnh · đang tải…`;
         $("rankVote").href = voteUrl();
+        $("rankVote").hidden = round.status !== "open";
         loadRank();
-        clearInterval(rankTimer);
-        // Tu cap nhat moi 60 giay khi tab dang mo
         rankTimer = setInterval(() => {
           if (!document.hidden && !$("scrRank").hidden) loadRank();
         }, 60000);
       }
 
       async function loadRank() {
-        const list = $("rankList"),
-          m = $("rankMsg");
-        if (!SCRIPT_URL) {
-          m.className = "msg err";
-          m.textContent = "Trang chưa được nối với Google Sheet.";
-          return;
-        }
+        const m = $("rankMsg");
         $("btnRefresh").disabled = true;
         m.className = "msg";
-        if (!list.children.length) m.textContent = "Đang tải…";
+        if (!$("rankList").children.length) m.textContent = "Đang tải…";
         try {
-          const r = await fetch(
-            `${SCRIPT_URL}?round=${encodeURIComponent(round.r)}`,
-          );
-          const d = await r.json();
+          const d = await apiGet({ action: "results", slug });
           if (!d.ok) throw new Error(d.error || "lỗi");
           const now = new Date();
           $("rankSub").textContent =
-            `${round.c.length} cảnh · ${d.voters} người đã vote · cập nhật ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            `${round.clips.length} cảnh · ${d.voters} người đã vote` +
+            (round.status === "open" ? "" : " · đã đóng") +
+            ` · cập nhật ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
           m.textContent = "";
           renderRank(d.clips || []);
         } catch (e) {
@@ -1583,64 +1133,44 @@
       }
 
       function renderRank(stats) {
-        const rows = round.c.map((c, i) => {
-          const x = stats.find((k) => k.i === i + 1) || {};
-          return {
-            c,
-            i,
-            avg: x.n ? x.avg : 0,
-            n: x.n || 0,
-            dist: x.dist || [0, 0, 0, 0, 0],
-          };
+        const rows = round.clips.map((c, i) => {
+          const x = stats.find((k) => k.id === c.id) || {};
+          return { c, i, avg: x.n ? x.avg : 0, n: x.n || 0, dist: x.dist || [0, 0, 0, 0, 0] };
         });
         // Diem TB cao truoc; bang diem thi nhieu vote hon truoc; chua co vote xuong cuoi
         rows.sort((a, b) => b.avg - a.avg || b.n - a.n || a.i - b.i);
         const list = $("rankList");
         list.textContent = "";
         let place = 0,
-          prev = null;
+          prevRow = null;
         rows.forEach((row, k) => {
-          if (!prev || row.avg !== prev.avg || row.n !== prev.n) place = k + 1;
-          prev = row;
+          if (!prevRow || row.avg !== prevRow.avg || row.n !== prevRow.n) place = k + 1;
+          prevRow = row;
+          const medal = row.n && place <= 3;
           const el = document.createElement("div");
-          el.className = "rk" + (row.n && place <= 3 ? " top" + place : "");
+          el.className = "rk" + (medal ? " top" + place : "");
           el.innerHTML = `
             <div class="rk-place"></div>
-            <a class="rk-thumb" target="_blank" rel="noopener noreferrer"><img alt="" loading="lazy"><span class="rk-time"></span></a>
+            <a class="thumb" target="_blank" rel="noopener noreferrer"><img alt="" loading="lazy"><span></span></a>
             <div class="rk-body">
               <div class="rk-name"></div>
               <div class="rk-score"><span class="emo rk-emo"></span><b></b><span class="rk-n"></span></div>
               <div class="res-bar"><i></i></div>
               <div class="rk-dist"></div>
             </div>`;
-          el.querySelector(".rk-place").textContent = !row.n
-            ? "–"
-            : ["🥇", "🥈", "🥉"][place - 1] || "#" + place;
-          el.querySelector(".rk-place").classList.toggle(
-            "emo",
-            row.n && place <= 3,
-          );
-          const a = el.querySelector(".rk-thumb");
+          const pl = el.querySelector(".rk-place");
+          pl.textContent = !row.n ? "–" : ["🥇", "🥈", "🥉"][place - 1] || "#" + place;
+          pl.classList.toggle("emo", !!medal);
+          const a = el.querySelector(".thumb");
           a.href = watchUrl(row.c);
-          a.setAttribute(
-            "aria-label",
-            `Mở ${clipName(row.c, row.i)} trên YouTube`,
-          );
-          el.querySelector("img").src =
-            `https://i.ytimg.com/vi/${row.c[0]}/mqdefault.jpg`;
-          el.querySelector(".rk-time").textContent = hms(row.c[1]);
+          a.setAttribute("aria-label", `Mở ${clipName(row.c, row.i)} trên YouTube`);
+          el.querySelector("img").src = `https://i.ytimg.com/vi/${row.c.v}/mqdefault.jpg`;
+          el.querySelector(".thumb span").textContent = hms(row.c.s);
           el.querySelector(".rk-name").textContent = clipName(row.c, row.i);
-          el.querySelector(".rk-emo").textContent = row.n
-            ? SCALE[Math.round(row.avg) - 1].e
-            : "";
-          el.querySelector(".rk-score b").textContent = row.n
-            ? row.avg.toFixed(2)
-            : "Chưa có vote";
-          el.querySelector(".rk-n").textContent = row.n
-            ? ` · ${row.n} vote`
-            : "";
-          el.querySelector(".res-bar i").style.width =
-            (row.n ? ((row.avg - 1) / 4) * 100 : 0) + "%";
+          el.querySelector(".rk-emo").textContent = row.n ? SCALE[Math.round(row.avg) - 1].e : "";
+          el.querySelector(".rk-score b").textContent = row.n ? row.avg.toFixed(2) : "Chưa có vote";
+          el.querySelector(".rk-n").textContent = row.n ? ` · ${row.n} vote` : "";
+          el.querySelector(".res-bar i").style.width = (row.n ? ((row.avg - 1) / 4) * 100 : 0) + "%";
           const dist = el.querySelector(".rk-dist");
           SCALE.forEach((s, j) => {
             const sp = document.createElement("span");
@@ -1655,168 +1185,7 @@
         });
       }
 
-      // ---- Man hinh tao link ----
-      const SEP = /^[\s|:\-–—,]+/;
-      function parseLines() {
-        const defDur = Math.min(parseInt($("admDur").value, 10) || 0, 3600);
-        return $("admLinks")
-          .value.split(/\n/)
-          .map((l) => l.trim())
-          .filter(Boolean)
-          .map((line) => {
-            const sp = line.search(/\s/);
-            const url = sp === -1 ? line : line.slice(0, sp);
-            let rest = sp === -1 ? "" : line.slice(sp).replace(SEP, "");
-            // Thoi luong (bat buoc co don vi de khong nham voi ghi chu bat dau bang so)
-            let dur = defDur;
-            const dm = rest.match(/^(?:\d+h)?(?:\d+m)?(?:\d+s)?(?=$|[\s|,])/i);
-            if (dm && dm[0]) {
-              dur = Math.min(parseT(dm[0].toLowerCase()), 3600);
-              rest = rest.slice(dm[0].length).replace(SEP, "");
-            }
-            const note = rest.trim().slice(0, 100);
-            const p = parseYt(url);
-            if (!p) return { ok: false, line };
-            const c = [p.id, p.sec, note];
-            if (dur > 0) c.push(dur);
-            else if (!note) c.pop();
-            return { ok: true, c, line };
-          });
-      }
-      function renderAdmin() {
-        const rows = parseLines();
-        const box = $("admParsed");
-        box.textContent = "";
-        rows.forEach((r, i) => {
-          const d = document.createElement("div");
-          if (r.ok)
-            d.textContent = `${i + 1}. ${r.c[0]} · ${hms(r.c[1])}${r.c[3] ? ` → ${hms(r.c[1] + r.c[3])} (lặp ${r.c[3]}s)` : ""}${r.c[2] ? " · " + r.c[2] : ""}`;
-          else {
-            d.className = "bad";
-            d.textContent = `${i + 1}. Không đọc được link: ${r.line}`;
-          }
-          box.appendChild(d);
-        });
-        $("btnMake").disabled = !rows.length || rows.some((r) => !r.ok);
-        $("admOut").hidden = true;
-      }
-      function makeLink() {
-        const rows = parseLines();
-        if (!rows.length || rows.some((r) => !r.ok)) return;
-        const d = new Date();
-        const r = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6)}`;
-        const t =
-          $("admTitle").value.trim() ||
-          `Vote ngày ${d.getDate()}/${d.getMonth() + 1}`;
-        const data = b64e({ r, t, c: rows.map((x) => x.c) });
-        $("admCode").value =
-          `"ten-dot": {\n  r: ${JSON.stringify(r)},\n  t: ${JSON.stringify(t)},\n  c: [\n` +
-          rows.map((x) => `    ${JSON.stringify(x.c)}, // ${x.line}`).join("\n") +
-          `\n  ],\n},`;
-        const url = linkFor("v", data);
-        $("admRankUrl").value = linkFor("kq", data);
-        $("admUrl").value = url;
-        $("btnOpen").href = url;
-        $("admRound").textContent = r;
-        $("admOut").hidden = false;
-      }
-      async function copyText(text, btn) {
-        const old = btn.textContent;
-        try {
-          await navigator.clipboard.writeText(text);
-          btn.textContent = "Đã chép ✓";
-        } catch (e) {
-          btn.textContent = "Không chép được";
-        }
-        setTimeout(() => (btn.textContent = old), 1500);
-      }
-
-      // ---- Khoi dong ----
-      function init() {
-        clearInterval(rankTimer);
-        // Link ngan: /vote/<ten> hoac /vote/<ten>/ketqua
-        const parts = location.pathname.split("/").filter(Boolean);
-        if (parts[0] === "vote" && parts[1]) {
-          slug = decodeURIComponent(parts[1]).toLowerCase();
-          round = Object.prototype.hasOwnProperty.call(ROUNDS, slug)
-            ? ROUNDS[slug]
-            : null;
-          if (!round) {
-            $("errTitle").textContent = "Không tìm thấy đợt vote";
-            $("errText").textContent =
-              `Không có đợt nào tên "${slug}". Kiểm tra lại link hoặc hỏi người tổ chức.`;
-            screen("scrError");
-            return;
-          }
-          return openRound(parts[2] === "ketqua" ? "kq" : "v");
-        }
-        slug = null;
-        // Link dai: #v=... hoac #kq=...
-        const m = location.hash.match(/[#&](v|kq)=([\w-]+)/);
-        if (!m) {
-          round = null;
-          $("hdrTitle").textContent = "Vote cảnh vui · Tạo đợt mới";
-          document.title = "Tạo đợt vote";
-          $("admWarn").hidden = !!SCRIPT_URL;
-          screen("scrAdmin");
-          renderAdmin();
-          return;
-        }
-        try {
-          round = b64d(m[2]);
-          if (!round || !round.r || !Array.isArray(round.c) || !round.c.length)
-            throw new Error("bad");
-        } catch (e) {
-          round = null;
-          screen("scrError");
-          return;
-        }
-        hashData = m[2];
-        openRound(m[1]);
-      }
-
-      function openRound(view) {
-        document.title = round.t;
-        $("hdrTitle").textContent = round.t;
-        if (view === "kq") {
-          document.title = "Kết quả · " + round.t;
-          return showRank();
-        }
-        st = lsGet("ytk-vote:" + round.r) || {};
-        st.voter = voterId();
-        st.name = st.name || lsGet("ytk-vote-name") || "";
-        st.scores = Array.isArray(st.scores)
-          ? st.scores.slice(0, round.c.length)
-          : [];
-        idx = Math.min(st.idx || 0, round.c.length - 1);
-
-        if (st.submittedAt) return showDone();
-        if (st.started) {
-          const miss = st.scores.findIndex((s) => !s);
-          if (miss === -1 && st.scores.length === round.c.length)
-            return showReview();
-          return showClip(miss === -1 ? st.scores.length : Math.min(idx, miss));
-        }
-        $("introTitle").textContent = round.t;
-        $("introSub").textContent =
-          `${round.c.length} cảnh. Xem từng cảnh rồi chọn mặt cười hợp nhất, từ ${SCALE[0].e} đến ${SCALE[4].e}.`;
-        $("name").value = st.name;
-        screen("scrIntro");
-      }
-
-      function start() {
-        const name = $("name").value.trim();
-        if (!name) {
-          $("introMsg").textContent = "Nhập tên trước đã nhé.";
-          $("name").focus();
-          return;
-        }
-        st.name = name;
-        st.started = true;
-        lsSet("ytk-vote-name", name);
-        showClip(0);
-      }
-
+      // ================= Su kien =================
       buildFaces();
       $("btnStart").addEventListener("click", start);
       $("name").addEventListener("keydown", (e) => {
@@ -1826,47 +1195,23 @@
       $("btnPrev").addEventListener("click", prev);
       $("btnReplay").addEventListener("click", replay);
       $("btnUnmute").addEventListener("click", unmute);
-      $("btnBack").addEventListener("click", () =>
-        showClip(round.c.length - 1),
-      );
+      $("btnBack").addEventListener("click", () => showClip(round.clips.length - 1));
       $("btnSend").addEventListener("click", send);
-      $("btnCopyResult").addEventListener("click", (e) =>
-        copyText(JSON.stringify(payload()), e.currentTarget),
-      );
       $("btnRevote").addEventListener("click", () => {
         st.submittedAt = null;
         saveState();
         showClip(0);
       });
       $("btnRefresh").addEventListener("click", loadRank);
-      $("btnCopyCode").addEventListener("click", (e) =>
-        copyText($("admCode").value, e.currentTarget),
-      );
-      $("btnCopyRank").addEventListener("click", (e) =>
-        copyText($("admRankUrl").value, e.currentTarget),
-      );
-      $("admLinks").addEventListener("input", renderAdmin);
-      $("admDur").addEventListener("input", renderAdmin);
-      $("admTitle").addEventListener(
-        "input",
-        () => ($("admOut").hidden = true),
-      );
-      $("btnMake").addEventListener("click", makeLink);
-      $("btnCopy").addEventListener("click", (e) =>
-        copyText($("admUrl").value, e.currentTarget),
-      );
-      window.addEventListener("hashchange", init);
 
       document.addEventListener("keydown", (e) => {
         if ($("scrClip").hidden) return;
         if (e.target.matches && e.target.matches("input,textarea")) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (/^[1-5]$/.test(e.key)) pick(+e.key);
-        else if (e.key === "Enter" || e.key === "ArrowRight") {
-          if (e.target.tagName !== "BUTTON" || e.key === "ArrowRight") {
-            e.preventDefault();
-            next();
-          }
+        else if (e.key === "ArrowRight" || (e.key === "Enter" && e.target.tagName !== "BUTTON")) {
+          e.preventDefault();
+          next();
         } else if (e.key === "ArrowLeft") prev();
       });
 

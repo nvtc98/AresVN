@@ -6,15 +6,18 @@ View the [demo here](https://www.youtube.com/watch?v=dQw4w9WgXcQ).
 
 # **Moments Vote**
 
-Trang vote độ buồn cười các cảnh stream (file `public/vote.html`, link ngắn nhờ rewrite trong `next.config.mjs`):
+Trang vote độ buồn cười các cảnh stream. Danh sách đợt, cảnh và kết quả nằm trong Google Sheet "Moments Vote" (qua Apps Script).
 
-| Đợt | Vote | Bảng xếp hạng |
-| --- | --- | --- |
-| Flash Moments Rating #1 | https://aresvn.vercel.app/vote/flash-moments | https://aresvn.vercel.app/vote/flash-moments/ketqua |
+| Trang | Link |
+| --- | --- |
+| Danh sách đợt | https://aresvn.vercel.app/vote |
+| Vote một đợt | https://aresvn.vercel.app/vote/flash-moments |
+| Bảng xếp hạng | https://aresvn.vercel.app/vote/flash-moments/ketqua |
+| Quản lý (admin) | https://aresvn.vercel.app/vote/admin |
 
-- Thêm đợt mới: mở https://aresvn.vercel.app/vote, dán link YouTube có mốc thời gian (mỗi dòng một cảnh, tùy chọn thời lượng lặp như `10s` và ghi chú), bấm **Tạo link vote**. Màn này đưa ra đoạn code để thêm vào `ROUNDS` trong `public/vote.html`; deploy xong là có link `/vote/<tên-đợt>`.
-- Không muốn deploy thì dùng luôn link dài `#v=...` mà màn tạo đợt đưa ra (bảng xếp hạng: đổi `#v=` thành `#kq=`).
-- Kết quả gửi vào Google Sheet "Moments Vote" qua Apps Script (`SCRIPT_URL` trong `public/vote.html`). Tab **Votes** lưu từng lựa chọn, tab **Tong hop** tính điểm trung bình theo đợt.
+- Trang: `public/vote.html` (vote, xếp hạng, danh sách), `public/vote-admin.html` (quản lý), `public/vote-ui.css` (giao diện chung). Link ngắn nhờ rewrite trong `next.config.mjs`.
+- Apps Script: `scripts/vote-apps-script.gs`. Dán vào Sheet > Tiện ích mở rộng > Apps Script, đổi `ADMIN_KEY`, rồi Triển khai > Quản lý bản triển khai > Phiên bản mới (URL `/exec` giữ nguyên). URL `/exec` nằm ở `SCRIPT_URL` trong hai file HTML.
+- Sheet: tab **Rounds** (mỗi dòng một đợt), **Clips** (mỗi dòng một cảnh), **Votes** (từng phiếu), **Tong hop** (xếp hạng). Sửa trực tiếp trong Sheet cũng được; trang web thấy thay đổi sau tối đa 2 phút.
 
 <!-- ![Magic Portfolio](https://demo.magic-portfolio.com/images/og/home.jpg) -->
 
