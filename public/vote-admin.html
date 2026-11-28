@@ -368,6 +368,75 @@
         flex-wrap: wrap;
       }
 
+      .cfoot {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* Khung xem thu */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-box {
+        width: min(860px, 100%);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: var(--shadow);
+      }
+      .pv-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .pv-head b {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pv-ratio {
+        position: relative;
+        padding-top: 56.25%;
+        background: #000;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .pv-ratio iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .pv-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      @media (max-width: 600px) {
+        .modal {
+          padding: 8px;
+        }
+        .modal-box {
+          padding: 10px;
+        }
+      }
+
       /* Thanh luu */
       .savebar {
         position: fixed;
@@ -472,6 +541,7 @@
     <header class="top">
       <div class="top-in wide">
         <a class="brand" href="/vote">🎬 Moments Vote · Quản lý</a>
+        <a class="btn sm" href="/vote" target="_blank" rel="noopener">Danh sách đợt ↗</a>
         <button class="btn sm" id="btnLogout" hidden>Đăng xuất</button>
       </div>
     </header>
@@ -552,6 +622,21 @@
         </div>
       </section>
     </main>
+
+    <!-- Khung xem thu doan lap -->
+    <div class="modal" id="pv" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+        <div class="pv-head">
+          <b id="pvTitle"></b>
+          <button class="ib" id="pvClose" title="Đóng (Esc)" aria-label="Đóng">✕</button>
+        </div>
+        <div class="pv-ratio" id="pvPlayer"></div>
+        <div class="pv-tools">
+          <button class="btn sm" id="pvReplay">↺ Về đầu đoạn</button>
+          <span class="muted small" id="pvInfo"></span>
+        </div>
+      </div>
+    </div>
 
     <div class="savebar" id="saveBar" hidden>
       <div class="savebar-in">
@@ -899,7 +984,10 @@
               <label class="cnote">Ghi chú<input class="cNote" type="text" maxlength="100" placeholder="Tùy chọn, hiện thay cho “Cảnh N”"></label>
             </div>
             <div class="cerr"></div>
-            <div class="cstat"></div>
+            <div class="cfoot">
+              <button class="btn sm pvBtn">▶ Xem thử</button>
+              <span class="cstat"></span>
+            </div>
           </div>
           <div class="cbtn">
             <button class="ib up" title="Lên" aria-label="Lên">↑</button>
@@ -969,6 +1057,10 @@
         down.disabled = i === cur.clips.length - 1;
         up.addEventListener("click", () => move(i, i - 1));
         down.addEventListener("click", () => move(i, i + 1));
+        row.querySelector(".pvBtn").addEventListener("click", () => {
+          if (c.bad) return;
+          openPreview(c, i);
+        });
         row.querySelector(".del").addEventListener("click", () => {
           const s = c.id && cur.stats && cur.stats[c.id];
           if (s && s.n && !confirm(`Cảnh ${i + 1} đã có ${s.n} vote. Xóa thì các vote này không được tính nữa. Xóa?`)) return;
@@ -1151,7 +1243,112 @@
         renderList();
       }
 
+      // ================= Xem thu doan lap =================
+      // Phat dung doan [s, s + d) roi tu quay lai dau doan, giong trang vote.
+      // Dung gia tri dang sua (chua can Luu). Chi phat khi bam nut.
+      let pvPlayer = null,
+        pvTimer = null,
+        pvClip = null,
+        pvWaiting = false;
+
+      function loadYtApi() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        return new Promise((ok, fail) => {
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (prevReady) prevReady();
+            ok();
+          };
+          if (!document.getElementById("ytApi")) {
+            const s = document.createElement("script");
+            s.id = "ytApi";
+            s.src = "https://www.youtube.com/iframe_api";
+            s.onerror = fail;
+            document.head.appendChild(s);
+          }
+          setTimeout(() => fail(new Error("timeout")), 8000);
+        });
+      }
+
+      async function openPreview(c, i) {
+        closePreview();
+        pvClip = { v: c.v, s: c.s, d: c.d };
+        $("pvTitle").textContent = `Cảnh ${i + 1}${c.note ? " · " + c.note : ""}`;
+        $("pvInfo").textContent = c.d ? `${hms(c.s)} → ${hms(c.s + c.d)} · tự lặp ${c.d} giây` : `Từ ${hms(c.s)} · không lặp (lặp = 0)`;
+        $("pv").hidden = false;
+        $("pvClose").focus();
+        pvWaiting = true;
+        try {
+          await loadYtApi();
+        } catch (e) {
+          // Khong tai duoc API: iframe thuong (co start/end, khong tu lap)
+          if (!pvWaiting) return;
+          pvWaiting = false;
+          const f = document.createElement("iframe");
+          f.src = `https://www.youtube-nocookie.com/embed/${c.v}?start=${c.s}${c.d ? "&end=" + (c.s + c.d) : ""}&autoplay=1&rel=0&playsinline=1`;
+          f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          f.allowFullscreen = true;
+          $("pvPlayer").appendChild(f);
+          return;
+        }
+        if (!pvWaiting) return; // da dong trong luc cho
+        pvWaiting = false;
+        const box = document.createElement("div");
+        $("pvPlayer").appendChild(box);
+        const end = c.d ? c.s + c.d : 0;
+        const vars = { start: c.s, autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 };
+        if (location.protocol.startsWith("http")) vars.origin = location.origin;
+        pvPlayer = new YT.Player(box, {
+          host: "https://www.youtube-nocookie.com",
+          videoId: c.v,
+          width: "100%",
+          height: "100%",
+          playerVars: vars,
+          events: {
+            onReady: (e) => e.target.playVideo(),
+            onStateChange: (e) => {
+              if (end && e.data === YT.PlayerState.ENDED) previewReplay();
+            },
+          },
+        });
+        if (end) {
+          pvTimer = setInterval(() => {
+            try {
+              if (pvPlayer && pvPlayer.getCurrentTime && pvPlayer.getCurrentTime() >= end) previewReplay();
+            } catch (e) {}
+          }, 200);
+        }
+      }
+
+      function previewReplay() {
+        if (pvPlayer && pvPlayer.seekTo && pvClip) {
+          pvPlayer.seekTo(pvClip.s, true);
+          pvPlayer.playVideo();
+        }
+      }
+
+      function closePreview() {
+        pvWaiting = false;
+        clearInterval(pvTimer);
+        pvTimer = null;
+        try {
+          if (pvPlayer && pvPlayer.destroy) pvPlayer.destroy();
+        } catch (e) {}
+        pvPlayer = null;
+        pvClip = null;
+        $("pvPlayer").innerHTML = ""; // xoa iframe -> dung tieng ngay
+        $("pv").hidden = true;
+      }
+
       // ================= Su kien =================
+      $("pvClose").addEventListener("click", closePreview);
+      $("pvReplay").addEventListener("click", previewReplay);
+      $("pv").addEventListener("click", (e) => {
+        if (e.target === $("pv")) closePreview(); // bam ra ngoai khung
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !$("pv").hidden) closePreview();
+      });
       $("btnLogin").addEventListener("click", () => login($("key").value));
       $("key").addEventListener("keydown", (e) => {
         if (e.key === "Enter") login($("key").value);
