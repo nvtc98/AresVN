@@ -309,6 +309,77 @@
         background: var(--card);
       }
 
+      /* May tinh: vua chieu cao cua so. Danh sach cuon ben trong cot,
+         khung xem: video chiem phan con lai, chu + nut luon thay du. */
+      @media (min-width: 901px) {
+        html,
+        body {
+          height: 100%;
+        }
+        body {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .search {
+          flex: none;
+        }
+        .layout {
+          flex: 1;
+          min-height: 0;
+          width: 100%;
+          grid-template-rows: minmax(0, 1fr);
+          align-items: stretch; /* hai cot cao bang hang luoi -> danh sach moi cuon ben trong */
+        }
+        .layout.idle {
+          overflow-y: auto;
+        }
+        .results {
+          min-height: 0;
+          overflow-y: auto;
+          padding-right: 4px;
+          overscroll-behavior: contain;
+        }
+        .player {
+          position: static;
+          min-height: 0;
+          height: 100%;
+        }
+        .layout.idle .player {
+          height: auto;
+        }
+        #pv:not([hidden]) {
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+        }
+        #pv .pv-head,
+        #pv .pv-nav,
+        #pv .pv-pos,
+        #pv .kbd {
+          flex: none;
+        }
+        /* Video co theo khoang trong, giu ty le 16:9 ben trong */
+        #pv .ratio {
+          flex: 1 1 auto;
+          min-height: 160px;
+          padding-top: 0;
+          aspect-ratio: 16 / 9;
+          max-height: 100%;
+          width: 100%;
+          max-width: 100%;
+          align-self: center;
+          height: auto;
+        }
+        #pv .pv-text {
+          flex: none;
+          max-height: 9em;
+          overflow-y: auto;
+        }
+      }
+
       /* Dien thoai / may tinh bang: 1 cot, trinh phat dinh tren cung khi dang xem */
       @media (max-width: 900px) {
         .search {
@@ -378,7 +449,7 @@
         </div>
         <form class="qrow" id="form" role="search">
           <div class="qbox">
-            <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Nhập câu muốn tìm, ví dụ: giời ơi" aria-label="Từ khóa" />
+            <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Nhập câu muốn tìm, ví dụ: OCD" aria-label="Từ khóa" />
           </div>
           <button class="btn primary" id="btnFind" type="submit">Tìm</button>
         </form>
