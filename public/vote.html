@@ -761,17 +761,12 @@
               try {
                 p.getIframe().title = c.note || "Video";
               } catch (x) {}
-              // Tu phat co tieng truoc. Trinh duyet chan (thuong la dien thoai)
-              // thi sau 1.5s tat tieng roi phat lai, hien nut "Bat tieng".
+              // Tu phat CO TIENG (nguoi xem vua bam nut nen trinh duyet cho phep).
+              // Khong tu tat tieng: neu trinh duyet chan thi nguoi xem bam Play.
+              // Nut "Bat tieng" chi hien khi video dang bi tat tieng (vd YouTube tu tat).
               p.playVideo();
               setTimeout(() => {
-                if (ytPlayer !== p) return;
-                const s = p.getPlayerState();
-                if (s !== YT.PlayerState.PLAYING && s !== YT.PlayerState.BUFFERING) {
-                  p.mute();
-                  p.playVideo();
-                }
-                syncMute();
+                if (ytPlayer === p) syncMute();
               }, 1500);
             },
             onStateChange: (e) => {
