@@ -243,10 +243,12 @@ const about = {
       text: "Đếm ngược tới lúc env1 biến mất hoàn toàn: bản thể Gab đối mặt với Time Rift đang thu hẹp và nuốt chửng. 14 ngày cuối, env1 không còn nhận thức được thời gian.",
     },
     {
-      kind: "event",
-      date: "Sau 01.2026",
-      title: "TTT — Team Tuyệt Thực",
-      text: 'Hyle từ chối chơi để chờ env1, rồi cả team cùng tuyệt thực. Số người hoạt động giảm mạnh tới mức D O R M phải "book chơi trước từ sáng sớm".',
+      kind: "phase",
+      date: "27.02.2026 – nay",
+      era: "Giai đoạn IV",
+      title: "AresVN: Assemble",
+      img: "/images/timeline/assemble.webp",
+      text: "Mỗi người một lối đi, bận rộn với cuộc sống riêng, nhưng chỉ cần một lệnh hiệu triệu, tất cả lại hội quân dưới một mái nhà — khí thế vẹn nguyên, ăn ý đến kỳ lạ. Kỷ nguyên Assemble vẫn đang tiếp diễn.",
     },
     {
       kind: "event",
@@ -255,12 +257,10 @@ const about = {
       text: "Time Rift khép lại hoàn toàn, mọi dấu vết của env1 biến mất. Giữa vùng tối hư vô, mọi người thấp thoáng thấy một ánh nhìn bí ẩn — ngọn hải đăng thôi thúc cả team đòi lại env1.",
     },
     {
-      kind: "phase",
-      date: "27.02.2026 – nay",
-      era: "Giai đoạn IV",
-      title: "AresVN: Assemble",
-      img: "/images/timeline/assemble.webp",
-      text: "Mỗi người một lối đi, bận rộn với cuộc sống riêng, nhưng chỉ cần một lệnh hiệu triệu, tất cả lại hội quân dưới một mái nhà — khí thế vẹn nguyên, ăn ý đến kỳ lạ. Kỷ nguyên Assemble vẫn đang tiếp diễn.",
+      kind: "event",
+      date: "Sau 01.2026",
+      title: "TTT — Team Tuyệt Thực",
+      text: 'Hyle từ chối chơi để chờ env1, rồi cả team cùng tuyệt thực. Số người hoạt động giảm mạnh tới mức D O R M phải "book chơi trước từ sáng sớm".',
     },
     {
       kind: "event",
@@ -273,6 +273,12 @@ const about = {
       date: "17.10.2026",
       title: "Khoác lại áo choàng AresVN",
       text: "",
+    },
+    {
+      kind: "event",
+      date: "18.12.2026",
+      title: "AresVN: DORM'sday",
+      text: "Sắp diễn ra.....?",
     },
   ],
 };
