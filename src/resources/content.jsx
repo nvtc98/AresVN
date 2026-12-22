@@ -486,6 +486,13 @@ const testimonials = [
     tag: "Fan",
     rating: 5,
   },
+  {
+    img: "/images/members/c21456b2da1ad2c47be91d026a5d81d0b2f59b8a_full.jpeg",
+    text: "please add friend",
+    name: "Kalibi",
+    tag: "Cựu thành viên",
+    rating: 4,
+  },
 ];
 
 const features = [
