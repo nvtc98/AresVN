@@ -22,7 +22,7 @@ export function Community({ me, first, login, waiting, single }: Props) {
   const router = useRouter();
   const [posts, setPosts] = useState(first.posts);
   const [next, setNext] = useState(first.next);
-  /** Khác null là admin đang xem danh sách chờ duyệt. */
+  /** Khác null là admin đang xem danh sách cần xem lại. */
   const [queue, setQueue] = useState<Queue | null>(null);
   const [count, setCount] = useState(waiting);
   const [loading, setLoading] = useState(false);
@@ -135,7 +135,7 @@ export function Community({ me, first, login, waiting, single }: Props) {
             <>
               {me.admin && !single && (
                 <button type="button" className={s.link} onClick={() => load(queue ? "feed" : "queue")}>
-                  {queue ? "Xem tất cả bài" : `Chờ duyệt${count ? ` (${count})` : ""}`}
+                  {queue ? "Xem tất cả bài" : `Bị báo cáo${count ? ` (${count})` : ""}`}
                 </button>
               )}
               <span style={{ color: colorOf(me.player) }}>{me.player ?? me.name}</span>
@@ -162,10 +162,7 @@ export function Community({ me, first, login, waiting, single }: Props) {
               onLogin={openLogin}
               onError={onError}
               toast={toast}
-              onPosted={(p) => {
-                setPosts((old) => [p, ...old]);
-                if (p.state === "pending") toast("Đã gửi, chờ admin duyệt");
-              }}
+              onPosted={(p) => setPosts((old) => [p, ...old])}
             />
           )
         )}
@@ -186,7 +183,7 @@ export function Community({ me, first, login, waiting, single }: Props) {
 
         {!posts.length && !loading && !queue?.comments.length && (
           <p className={s.empty}>
-            {queue ? "Không có gì chờ duyệt." : "Chưa ai nói gì. Bạn mở lời trước đi."}
+            {queue ? "Không có bài nào bị báo cáo." : "Chưa ai nói gì. Bạn mở lời trước đi."}
           </p>
         )}
         {next && (
@@ -236,7 +233,7 @@ export function Community({ me, first, login, waiting, single }: Props) {
               </button>
             </div>
             <small id="community-name-note" role={joinError ? "alert" : undefined} className={joinError ? s.bad : undefined}>
-              {joinError || "Tên này chỉ nhớ trên trình duyệt đang dùng. Hình đầu tiên cần admin duyệt."}
+              {joinError || "Tên này chỉ nhớ trên trình duyệt đang dùng."}
             </small>
           </form>
         )}

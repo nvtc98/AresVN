@@ -200,16 +200,13 @@ export async function createPost(
     const [, made] = await db.tx([
       lock(`post:${v.actor}`),
       [
-        // Người ngoài chưa từng được duyệt: bài có hình phải chờ admin.
-        `insert into posts (id, user_id, body, state)
-         select $1::text, u.id, $3::text,
-           case when $4::bool and not $5::bool and u.trusted_at is null then 'pending' else 'live' end
-         from users u
+        `insert into posts (id, user_id, body)
+         select $1::text, u.id, $3::text from users u
          where u.id = $2 and u.banned_at is null
-           and (select count(*) from hits where actor = $6 and kind = 'post'
+           and (select count(*) from hits where actor = $4 and kind = 'post'
              and created_at > now() - interval '1 hour') < ${LIMITS.postsPerHour}
          returning id`,
-        [id, v.id, text, images.length > 0, !!v.player || v.admin, v.actor],
+        [id, v.id, text, v.actor],
       ],
       [`insert into hits (actor, kind) select $1::text, 'post' from posts where id = $2`, [v.actor, id]],
       ...images.map(
@@ -328,7 +325,7 @@ function assertAdmin(v: Viewer) {
   if (!v.admin) throw new CommunityError(403, "Chỉ admin làm được việc này.");
 }
 
-/** Bài chờ duyệt, bài đang ẩn, và bài còn hiện nhưng có người báo cáo mà admin chưa xem. */
+/** Bài đang ẩn, và bài còn hiện nhưng có người báo cáo mà admin chưa xem. */
 export async function listQueue(db: Db, v: Viewer): Promise<Queue> {
   assertAdmin(v);
   const [posts, comments] = await db.tx([
@@ -349,12 +346,10 @@ export async function listQueue(db: Db, v: Viewer): Promise<Queue> {
 export async function approve(db: Db, v: Viewer, kind: TargetKind, id: string) {
   assertAdmin(v);
   const rows = await db.query(
-    `update ${table(kind)} set state = 'live', approved_at = now() where id = $1 returning user_id`,
+    `update ${table(kind)} set state = 'live', approved_at = now() where id = $1 returning id`,
     [id],
   );
   if (!rows.length) throw new CommunityError(404, GONE);
-  if (kind === "post")
-    await db.query(`update users set trusted_at = coalesce(trusted_at, now()) where id = $1`, [rows[0].user_id]);
 }
 
 export async function setBanned(db: Db, v: Viewer, userId: string, banned: boolean) {

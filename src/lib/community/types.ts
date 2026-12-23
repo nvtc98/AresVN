@@ -26,7 +26,7 @@ export const LIMITS = {
 } as const;
 
 export type Provider = "discord" | "steam" | "guest";
-export type State = "live" | "pending" | "hidden";
+export type State = "live" | "hidden";
 
 export interface Author {
   /** Chỉ admin mới nhận được id và trạng thái khóa. */

@@ -115,7 +115,6 @@ export function CommentLine({ c, a, onGone }: { c: Comment; a: Actions; onGone: 
 
 const NOTE = {
   live: null,
-  pending: "Đang chờ duyệt. Bài có hình đầu tiên của bạn cần admin xem qua, sau đó sẽ lên ngay.",
   hidden: "Đang ẩn vì bị báo cáo, chờ admin xem lại.",
 };
 
@@ -175,7 +174,7 @@ export function PostItem({ p, a }: { p: Post; a: Actions }) {
         </Link>
         <Extras kind="post" item={p} a={a} onGone={() => a.remove(p.id)} />
       </div>
-      {!live && <p className={s.note}>{p.state === "pending" && !p.own ? "Đang chờ duyệt." : NOTE[p.state]}</p>}
+      {!live && <p className={s.note}>{NOTE[p.state]}</p>}
       {live && !!p.reports && <p className={s.note}>{p.reports} người báo cáo bài này.</p>}
       {p.text && (
         <p className={`${s.txt} ${!p.images.length && p.text.length < 48 ? s.big : ""}`}>

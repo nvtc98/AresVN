@@ -35,11 +35,11 @@ it("chạy trọn luồng qua driver Neon", async () => {
   expect(v).toMatchObject({ name: "an", via: "steam", banned: false, admin: false });
   const storage = { put: async (n: string) => n, del: async () => {} };
   const p = await createPost(db, storage, v, { text: "ê @Hyle", images: [{ data: Buffer.alloc(9), w: 16, h: 9 }] });
-  expect(p).toMatchObject({ state: "pending", images: [{ w: 16, h: 9 }], reactions: {}, seq: 1 });
+  expect(p).toMatchObject({ state: "live", images: [{ w: 16, h: 9 }], reactions: {}, seq: 1 });
   const q = await createPost(db, storage, v, { text: "chữ", images: [] });
   await addComment(db, v, q.id, "hi");
   const page = await listPosts(db, null);
-  expect(page).toMatchObject({ next: null, posts: [{ text: "chữ", commentCount: 1, comments: [{ text: "hi" }] }] });
+  expect(page).toMatchObject({ next: null, posts: [{ text: "chữ", commentCount: 1, comments: [{ text: "hi" }] }, { text: "ê @Hyle" }] });
   expect(Math.abs(page.posts[0].at - Date.now())).toBeLessThan(60000);
   expect(new Set(levels)).toEqual(new Set(["ReadCommitted"]));
 }, 30000);

@@ -75,4 +75,6 @@ export const SCHEMA = [
     created_at timestamptz not null default now(),
     primary key (kind, target_id, user_id)
   )`,
+  // Đã bỏ bước duyệt hình: cho hiện những bài còn đang chờ từ trước.
+  `update posts set state = 'live' where state = 'pending'`,
 ];

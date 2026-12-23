@@ -75,24 +75,19 @@ describe("đăng bài", () => {
 });
 
 describe("hình", () => {
-  it("người lạ đăng hình thì chờ duyệt; duyệt rồi lần sau lên ngay", async () => {
-    const [u, a] = [await user(), await admin()];
-    const p = await say(u, "hình", imgs(2));
-    expect(p.state).toBe("pending");
-    expect((await listPosts(db, null)).posts).toHaveLength(0);
-    expect(await getPost(db, await user(), p.id)).toBeNull();
-    expect((await listPosts(db, u)).posts).toHaveLength(1);
-    expect((await listQueue(db, a)).posts.map((x) => x.id)).toEqual([p.id]);
-    await approve(db, a, "post", p.id);
-    expect((await listPosts(db, null)).posts[0].images).toHaveLength(2);
-    expect((await say(u, "nữa", imgs(1))).state).toBe("live");
+  it("ai đăng hình cũng lên ngay, không cần duyệt", async () => {
+    for (const v of [await user(), await guest()]) {
+      const p = await say(v, "hình", imgs(2));
+      expect(p.state).toBe("live");
+      expect((await getPost(db, null, p.id))!.images).toHaveLength(2);
+    }
   });
 
-  it("thành viên đội đăng hình lên ngay", async () => {
-    vi.stubEnv("COMMUNITY_MEMBERS", `discord:${1000 + n}=h1enle`);
-    const m = await user("tên gì cũng được");
-    expect(m.player).toBe("h1enle");
-    expect((await say(m, "", imgs(1))).state).toBe("live");
+  it("bài còn chờ duyệt từ trước được cho hiện khi khởi động lại", async () => {
+    const u = await user();
+    await db.query(`insert into posts (id, user_id, body, state) values ('cu', $1, 'x', 'pending')`, [u.id]);
+    await migrate(db);
+    expect((await getPost(db, null, "cu"))?.state).toBe("live");
   });
 
   it("xóa bài không trả lại lượt hình trong ngày", async () => {
@@ -179,9 +174,10 @@ describe("cảm xúc, bình luận, báo cáo", () => {
     await expect(setReaction(db, u, p.id, "hack")).rejects.toMatchObject({ status: 400 });
   });
 
-  it("không bình luận hay thả cảm xúc vào bài đang chờ duyệt", async () => {
+  it("không bình luận hay thả cảm xúc vào bài đang ẩn", async () => {
     const [u, w] = [await user(), await user()];
-    const p = await say(u, "x", imgs(1));
+    const p = await say(u, "x");
+    await db.query(`update posts set state = 'hidden' where id = $1`, [p.id]);
     await expect(addComment(db, w, p.id, "hi")).rejects.toMatchObject({ status: 404 });
     await expect(setReaction(db, w, p.id, "GG")).rejects.toMatchObject({ status: 404 });
   });
@@ -227,10 +223,9 @@ it("gắn thẻ nhận tên có dấu cách, không phân biệt hoa thường, 
 });
 
 describe("khách", () => {
-  it("chỉ cần tên là đăng chữ được ngay, hình thì chờ duyệt", async () => {
+  it("chỉ cần tên là đăng được ngay", async () => {
     const g = await guest();
     expect(await say(g, "chào")).toMatchObject({ state: "live", author: { via: "guest", player: null } });
-    expect((await say(g, "", imgs(1))).state).toBe("pending");
   });
 
   it("từ chối tên trống và quá dài", async () => {

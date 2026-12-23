@@ -10,7 +10,7 @@ Các mục này thay cho phần tương ứng bên dưới.
 - Bỏ cột tên và bộ lọc theo thành viên, bỏ bảng `post_tags`. Gắn thẻ vẫn còn, chỉ là chữ có màu.
 - Thêm **khách**: chỉ nhập tên là đăng được. Không cho trùng tên thành viên. Danh tính nằm trong cookie, đăng xuất là mất.
 - Khách lập tài khoản mới rất dễ nên: giới hạn tần suất của khách tính theo IP (chỉ lưu mã băm, dọn sau một ngày), tối đa 10 khách mới/giờ mỗi mạng, cả nhóm khách tối đa 20 trong 50 hình mỗi ngày.
-- Báo cáo của khách không làm bài tự ẩn, nhưng bài bị báo cáo vẫn hiện trong mục Chờ duyệt của admin.
+- Báo cáo của khách không làm bài tự ẩn, nhưng bài bị báo cáo vẫn hiện trong mục Bị báo cáo của admin.
 - Bảng `hits` thay `image_uploads`, đếm mọi lượt đăng, nên xóa rồi đăng lại không lách được giới hạn.
 - `COMMUNITY_GUESTS=off` để ngừng nhận khách.
 
@@ -72,9 +72,9 @@ Chưa làm ở bản đầu: tên + mật khẩu (nhưng dữ liệu đã chừa
 ## Chống phá
 
 - Giới hạn mỗi người: 5 bài/giờ, 20 bình luận/10 phút.
-- Người ngoài chưa có bài nào được duyệt: bài có hình phải chờ admin duyệt. Bài chữ lên ngay.
+- Bài chữ và bài có hình đều lên ngay, không cần duyệt (chủ site bỏ bước duyệt hình ngày 23.12.2026).
 - 3 người khác nhau báo cáo thì tự ẩn, chờ admin. Admin đã cho hiện lại thì báo cáo không tự ẩn bài đó nữa.
-- Admin: gỡ bài/bình luận, khóa tài khoản, danh sách chờ duyệt, ngay trên `/all-chat`.
+- Admin: gỡ bài/bình luận, khóa tài khoản, danh sách bị báo cáo, ngay trên `/all-chat`.
 - Người dùng tự xóa được bài của mình; hình trên Blob xóa theo.
 - Nội dung luôn hiện dạng chữ thuần, không nhận HTML.
 
