@@ -2,12 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { Flex } from "@once-ui-system/core";
-import { DockNav } from "@/components/DockNav";
+import { WheelNav } from "@/components/WheelNav";
 import { DynamicBackground } from "@/components/DynamicBackground";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { RouteGuard } from "@/components/RouteGuard";
 
-// Các route hiển thị "trần" - không background, dock hay footer.
+// Các route hiển thị "trần" - không background, menu hay footer.
 // Thêm route vào đây (vd: "/special") để ẩn chrome.
 const FULLSCREEN_ROUTES: string[] = ["/bien-nien-su"];
 
@@ -35,7 +35,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     <>
       <DynamicBackground />
       <Flex fillWidth minHeight="16" />
-      <DockNav />
+      <WheelNav />
       <Flex zIndex={0} fillWidth padding="l" horizontal="center" flex={1}>
         <Flex horizontal="center" fillWidth minHeight="0">
           <RouteGuard>{children}</RouteGuard>

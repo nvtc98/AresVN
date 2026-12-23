@@ -1,0 +1,261 @@
+/* Điều hướng: logo mờ góc trên trái, bấm thì bung vòng chọn giữa màn hình. */
+
+.nav {
+  --brass: #f7941e;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --edge: calc(env(safe-area-inset-top, 0px) + 12px);
+
+  /* Chừa chỗ cho logo để tiêu đề trang không nằm bên dưới nó. */
+  flex-shrink: 0;
+  width: 100%;
+  height: calc(env(safe-area-inset-top, 0px) + 56px);
+}
+
+.knob {
+  position: fixed;
+  top: var(--edge);
+  left: calc(env(safe-area-inset-left, 0px) + 14px);
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  opacity: 0.4;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity 0.25s ease;
+
+  img {
+    width: 38px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: rotate(-50deg) scale(0.8);
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s var(--ease);
+  }
+
+  path {
+    fill: none;
+    stroke: #8b919c;
+    stroke-width: 5;
+  }
+
+  [data-current="true"] {
+    stroke: var(--brass);
+    stroke-width: 8;
+  }
+
+  /* Đã được kéo đi: --x, --y là tỉ lệ trong khoảng còn trống của màn hình. */
+  &[data-placed] {
+    --gap: 8px;
+    top: calc(var(--gap) + var(--y) * (100% - 64px - 2 * var(--gap)));
+    left: calc(var(--gap) + var(--x) * (100% - 64px - 2 * var(--gap)));
+  }
+
+  &[data-snapping] {
+    transition:
+      opacity 0.25s ease,
+      top 0.4s var(--ease),
+      left 0.4s var(--ease);
+  }
+
+  &[data-dragging] {
+    opacity: 1;
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  &:focus-visible,
+  &:active {
+    opacity: 1;
+  }
+
+  &:focus-visible svg,
+  &:active svg {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      opacity: 1;
+    }
+
+    &:hover svg {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ---------- vòng chọn ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: #fff;
+  font-family: var(--font-heading), sans-serif;
+  touch-action: none;
+
+  &::backdrop {
+    background: none;
+  }
+}
+
+/* Trang đang xem hiện mờ phía sau, nhuộm màu theo mục đang chọn. */
+.backdrop,
+.cover {
+  position: absolute;
+  inset: 0;
+  background-color: #14161c;
+}
+
+.backdrop {
+  opacity: 0;
+  backdrop-filter: blur(7px);
+  transition:
+    opacity 0.25s ease,
+    background-color 0.35s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.62) 85%);
+  }
+}
+
+.wheel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80svh, 96vw);
+  height: min(80svh, 96vw);
+  overflow: visible;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35) rotate(-50deg);
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.2s ease;
+
+  a {
+    outline: none;
+    cursor: pointer;
+  }
+
+  path {
+    fill: rgba(20, 22, 27, 0.88);
+    transition:
+      fill 0.12s ease,
+      transform 0.2s var(--ease);
+  }
+
+  text {
+    fill: #fff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  [aria-current="page"] path {
+    fill: rgba(74, 78, 87, 0.94);
+  }
+
+  [data-selected="true"] path {
+    fill: var(--brass);
+    transform: scale(1.05);
+  }
+
+  text[data-selected="true"] {
+    fill: #160b00;
+  }
+
+  circle {
+    fill: #03060f;
+    pointer-events: none;
+  }
+
+  image {
+    pointer-events: none;
+  }
+
+  a:focus-visible path {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+}
+
+.open {
+  .backdrop {
+    opacity: 1;
+  }
+
+  .wheel {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ---------- màn che khi chuyển trang ---------- */
+
+.cover {
+  display: none;
+
+  /* Logo giữ nguyên chỗ và cỡ như trong vòng chọn khi màu loang ra. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35) url("/images/logo/Fantastic_Four_Logo_Glow.webp") center /
+      calc(min(80svh, 96vw) * 0.984) no-repeat;
+  }
+
+  span {
+    position: absolute;
+    left: 5vw;
+    bottom: 7svh;
+    font-size: clamp(48px, 11vw, 170px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob,
+  .knob svg,
+  .backdrop,
+  .wheel,
+  .wheel path {
+    transition: none;
+  }
+}

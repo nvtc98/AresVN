@@ -1,5 +1,5 @@
 export { Header } from "@/components/Header";
-export { DockNav } from "@/components/DockNav";
+export { WheelNav } from "@/components/WheelNav";
 export { Footer } from "@/components/Footer";
 export { Mailchimp } from "@/components/Mailchimp";
 export { ProjectCard } from "@/components/ProjectCard";
