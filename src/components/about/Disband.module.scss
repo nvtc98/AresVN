@@ -1,19 +1,19 @@
 /* Mục "Disband" + lớp phủ lời khẳng định. Chỉ dùng CSS thuần (không blur). */
 
-.card {
+.call {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 40px 28px;
+  gap: 28px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 72px 24px;
   text-align: center;
-  background:
-    radial-gradient(
-      ellipse at 50% 120%,
-      color-mix(in srgb, #f43f5e 22%, transparent),
-      transparent 65%
-    ),
-    color-mix(in srgb, var(--page-background) 72%, transparent);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, #f43f5e 24%, transparent),
+    transparent
+  );
 }
 
 .kicker {

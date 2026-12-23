@@ -1,10 +1,9 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: 96px;
   width: 100%;
   max-width: 1080px;
-  padding-bottom: 96px;
 }
 
 .socials {
@@ -19,32 +18,22 @@
 
 .introGrid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px 72px;
 
   @media (max-width: 860px) {
     grid-template-columns: 1fr;
   }
 }
 
-.introCard {
-  padding: 32px;
+.introText {
   line-height: 1.75;
 }
 
-.mottoCard {
+.mottoBlock {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 32px;
-  background:
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--accent-solid-strong) 18%, transparent),
-      transparent 55%
-    ),
-    color-mix(in srgb, var(--page-background) 72%, transparent);
+  gap: 20px;
 }
 
 .quoteMark {
@@ -56,9 +45,11 @@
 }
 
 .motto {
-  font-size: clamp(20px, 2.4vw, 26px);
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: clamp(26px, 3.2vw, 40px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--neutral-on-background-strong);
 }
 
@@ -285,30 +276,6 @@
   color: var(--neutral-on-background-weak);
 }
 
-.aliases {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.alias {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--neutral-alpha-medium);
-  font-family: var(--font-code), monospace;
-  font-size: 13px;
-  color: var(--neutral-on-background-medium);
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
-
-  &:hover {
-    border-color: var(--accent-solid-strong);
-    color: var(--neutral-on-background-strong);
-  }
-}
-
 .gamesCollapsed {
   /* chỉ hiện 2 hàng: số cột đổi theo breakpoint, ẩn phần dư */
   --cols: 6;
@@ -355,12 +322,36 @@
   }
 }
 
+/* ---------- tên gọi ---------- */
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(32px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--neutral-on-background-strong);
+
+  @media (max-width: 720px) {
+    gap: 8px 28px;
+  }
+}
+
 /* ---------- video ---------- */
 
 .video {
   position: relative;
-  aspect-ratio: 16 / 9;
-  padding: 0;
+  width: 100vw;
+  height: min(56.25vw, 86svh);
+  margin-left: calc(50% - 50vw);
+  background: #000;
 
   iframe {
     position: absolute;

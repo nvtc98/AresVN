@@ -9,11 +9,16 @@
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
-  padding: 24px 0 120px;
+  padding: 0 0 120px;
   color: #fff;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.6;
+
+  /* tiêu đề nằm sát trái: chừa chỗ cho logo góc trên */
+  @media (max-width: 1060px) {
+    padding-top: 56px;
+  }
 
   button,
   textarea,
@@ -683,7 +688,7 @@
 
 @include breakpoints.s {
   .page {
-    padding: 8px 0 110px; /* chừa chỗ cho dock ở đáy */
+    padding-bottom: 80px;
   }
 
   .top {
@@ -708,7 +713,7 @@
   }
 
   .toast {
-    bottom: 104px;
+    bottom: 24px;
   }
 }
 

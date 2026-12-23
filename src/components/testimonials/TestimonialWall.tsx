@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import classNames from "classnames";
-import { SpotlightCard } from "@/components/fx/SpotlightCard";
 import { Stars } from "@/components/fx/PageHero";
 import { triggerJumpscare } from "./Jumpscare";
 import styles from "./Testimonials.module.scss";
@@ -65,7 +64,7 @@ export function FeaturedTestimonial({ items }: { items: Testimonial[] }) {
   const avg = rated.reduce((s, x) => s + (x.rating ?? 0), 0) / (rated.length || 1);
 
   return (
-    <SpotlightCard
+    <div
       className={styles.featured}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -101,7 +100,7 @@ export function FeaturedTestimonial({ items }: { items: Testimonial[] }) {
           Dựa trên {rated.length} đánh giá hoàn toàn khách quan
         </span>
       </div>
-    </SpotlightCard>
+    </div>
   );
 }
 
@@ -109,8 +108,8 @@ export function TestimonialWall({ items }: { items: Testimonial[] }) {
   return (
     <div className={styles.wall}>
       {items.map((t) => (
-        <SpotlightCard key={t.name} className={styles.card} {...scareProps(t)}>
-          <div className={styles.cardHead}>
+        <div key={t.name} className={styles.voice} {...scareProps(t)}>
+          <div className={styles.voiceHead}>
             {t.rating ? <Stars value={t.rating} /> : <span />}
             {t.tag && <span className={styles.tag}>{t.tag}</span>}
           </div>
@@ -119,7 +118,7 @@ export function TestimonialWall({ items }: { items: Testimonial[] }) {
             <Avatar t={t} />
             <span className={styles.name}>{t.name}</span>
           </div>
-        </SpotlightCard>
+        </div>
       ))}
     </div>
   );

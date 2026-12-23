@@ -362,9 +362,9 @@ export const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
           {orderedRels.map((rel) => {
             const kind = relKind(rel);
             return (
-              <SpotlightCard
+              <div
                 key={rel.name}
-                className={`${styles.faction} ${styles[kind]} ${
+                className={`${styles[kind]} ${
                   selected?.name === rel.name ? styles.factionActive : ""
                 }`}
               >
@@ -374,7 +374,7 @@ export const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
                   onClick={() => selectFromCard(rel)}
                 >
                   <span className={styles.factionLogo}>
-                    <Image src={rel.img} alt="" fill sizes="56px" />
+                    <Image src={rel.img} alt="" fill sizes="72px" />
                   </span>
                   <span className={styles.factionText}>
                     <span className={styles.factionName}>{rel.name}</span>
@@ -384,7 +384,7 @@ export const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
                     {rel.descriptions[0]}
                   </span>
                 </button>
-              </SpotlightCard>
+              </div>
             );
           })}
         </div>

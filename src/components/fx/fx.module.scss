@@ -1,5 +1,7 @@
 /* Shared visual language for the AresVN pages: neon cyan + red accent,
-   mono kickers, glitch titles, cursor-following spotlight cards.
+   mono kickers, glitch titles. Mặc định không khung: ảnh tràn sát mép màn
+   hình, chữ đặt thẳng lên nền. Thẻ (.spotlight) chỉ dùng cho ô game và bảng hồ sơ
+   thế lực.
    Everything here is CSS-only (no blur/backdrop-filter) to stay cheap. */
 
 /* ---------- page hero ---------- */
@@ -12,7 +14,7 @@
   text-align: center;
   gap: 16px;
   width: 100%;
-  padding: 40px 0 8px;
+  padding: 0;
 }
 
 .kicker {
@@ -53,6 +55,7 @@
 }
 
 .subtitle {
+  text-wrap: balance;
   max-width: 40rem;
   color: var(--neutral-on-background-weak);
 }
@@ -64,13 +67,10 @@
   align-items: baseline;
   gap: 16px;
   width: 100%;
-  margin-bottom: 24px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--neutral-alpha-weak);
+  margin-bottom: 32px;
 
-  /* chừa chỗ cho dock khi nhảy tới #id */
   h2 {
-    scroll-margin-top: 120px;
+    scroll-margin-top: 32px;
   }
 }
 
@@ -120,15 +120,15 @@
 /* ---------- stats strip ---------- */
 
 .stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  justify-content: space-between;
+  gap: 32px 12px;
   width: 100%;
-  border: 1px solid var(--neutral-alpha-medium);
-  border-radius: var(--radius-l);
-  overflow: hidden;
-  background: color-mix(in srgb, var(--page-background) 72%, transparent);
+  padding-inline: clamp(0px, 7vw, 96px);
 
   @media (max-width: 720px) {
+    display: grid;
+    padding-inline: 0;
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -137,28 +137,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 28px 12px;
-  border-right: 1px solid var(--neutral-alpha-weak);
-
-  &:last-child {
-    border-right: none;
-  }
-
-  @media (max-width: 720px) {
-    &:nth-child(2) {
-      border-right: none;
-    }
-
-    &:nth-child(-n + 2) {
-      border-bottom: 1px solid var(--neutral-alpha-weak);
-    }
-  }
+  gap: 10px;
 }
 
 .statValue {
   font-family: var(--font-heading), sans-serif;
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: clamp(48px, 7vw, 92px);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;

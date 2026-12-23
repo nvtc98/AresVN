@@ -178,7 +178,7 @@ export function Friends({ friends, teams, selected, onSelect }: FriendsProps) {
                 >
                   <span className={styles.avatar}>
                     {f.img ? (
-                      <Image src={f.img} alt="" fill sizes="48px" />
+                      <Image src={f.img} alt="" fill sizes="64px" />
                     ) : (
                       initials(f.name)
                     )}

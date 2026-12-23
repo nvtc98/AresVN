@@ -37,9 +37,16 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <DynamicBackground />
-      <Flex fillWidth minHeight="16" />
       <WheelNav />
-      <Flex zIndex={0} fillWidth padding="l" horizontal="center" flex={1}>
+      {/* clip: các khối tràn viền rộng 100vw, tính cả thanh cuộn */}
+      <Flex
+        zIndex={0}
+        fillWidth
+        padding="l"
+        horizontal="center"
+        flex={1}
+        style={{ overflowX: "clip" }}
+      >
         <Flex horizontal="center" fillWidth minHeight="0">
           <RouteGuard>{children}</RouteGuard>
         </Flex>

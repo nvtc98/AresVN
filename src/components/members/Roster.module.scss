@@ -11,66 +11,55 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 8px 28px;
 }
 
 .chip {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--neutral-alpha-medium);
-  background: transparent;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   color: var(--neutral-on-background-weak);
-  font-family: var(--font-code), monospace;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   transition:
     color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    border-color 0.2s ease;
 
   &:hover {
     color: var(--neutral-on-background-strong);
-    border-color: var(--neutral-alpha-strong);
   }
 }
 
 .chipActive {
-  color: var(--brand-on-solid-strong);
-  background: var(--brand-solid-strong);
+  color: var(--neutral-on-background-strong);
   border-color: var(--brand-solid-strong);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--brand-solid-strong) 45%, transparent);
-
-  &:hover {
-    color: var(--brand-on-solid-strong);
-    border-color: var(--brand-solid-strong);
-  }
 }
 
 /* ---------- grid ---------- */
 
+/* Tường chân dung: tràn hai mép, các ô dính liền nhau. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  --cols: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 
-  @media (max-width: 560px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+  @media (max-width: 860px) {
+    --cols: 2;
 
     .number {
       font-size: 28px;
     }
 
-    .name {
-      font-size: 17px;
-    }
-
     .info {
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
     }
   }
 }
@@ -78,12 +67,11 @@
 .card {
   --tint: rgb(8 40 56);
   position: relative;
-  display: block;
+  flex: 0 0 calc(100% / var(--cols));
   aspect-ratio: 3 / 4;
   padding: 0;
   overflow: hidden;
-  border-radius: var(--radius-l);
-  border: 1px solid var(--neutral-alpha-medium);
+  border: 0;
   background: radial-gradient(
       120% 80% at 50% 0%,
       color-mix(in srgb, var(--tint) 90%, white 10%),
@@ -92,21 +80,13 @@
   cursor: pointer;
   text-align: left;
   color: inherit;
+  font-family: inherit;
   animation: cardIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--delay, 0ms);
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
 
-  &:hover,
   &:focus-visible {
-    border-color: var(--brand-solid-strong);
-    box-shadow:
-      0 0 0 1px var(--brand-solid-strong),
-      0 18px 48px -12px color-mix(in srgb, var(--brand-solid-strong) 45%, transparent);
-    transform: translateY(-4px);
-    outline: none;
+    outline: 3px solid var(--brand-solid-strong);
+    outline-offset: -3px;
   }
 
   &:hover .portrait,
@@ -193,22 +173,17 @@
 
 .role {
   align-self: flex-start;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.35);
-  font-family: var(--font-code), monospace;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
   color: #cfefff;
 }
 
 .name {
   font-family: var(--font-heading), sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: clamp(22px, 2.6vw, 40px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: #fff;
   transition: text-shadow 0.25s ease;
 }
@@ -220,8 +195,7 @@
   width: min(920px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--brand-solid-strong) 45%, transparent);
-  border-radius: var(--radius-l);
+  border: 0;
   background: #070a10;
   color: #e8eef2;
   overflow: hidden;
@@ -320,28 +294,19 @@
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .iconBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: transparent;
+  padding: 4px 0;
+  border: 0;
+  background: none;
   color: #c4ced6;
-  font-family: var(--font-code), monospace;
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
 
   &:hover {
-    border-color: var(--brand-solid-strong);
     color: #fff;
   }
 }
@@ -354,14 +319,14 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 0;
   background: rgba(0, 0, 0, 0.4);
   color: #fff;
   font-size: 14px;
   cursor: pointer;
 
   &:hover {
-    border-color: var(--accent-solid-strong);
+    background: #000;
   }
 }
 
@@ -371,7 +336,6 @@
     animation: none;
   }
 
-  .card,
   .portrait {
     transition: none;
   }

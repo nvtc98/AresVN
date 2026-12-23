@@ -5,10 +5,10 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --edge: calc(env(safe-area-inset-top, 0px) + 12px);
 
-  /* Chừa chỗ cho logo để tiêu đề trang không nằm bên dưới nó. */
+  /* Logo nổi trên nội dung, chỉ chừa phần tai thỏ. */
   flex-shrink: 0;
   width: 100%;
-  height: calc(env(safe-area-inset-top, 0px) + 56px);
+  height: env(safe-area-inset-top, 0px);
 }
 
 /* Trang toàn màn hình: chỉ có logo nổi, không chừa chỗ. */
@@ -110,7 +110,7 @@
       background: rgba(10, 12, 24, 0.8);
       box-shadow: inset 0 0 0 1.5px var(--brass);
       color: #fff;
-      font: 700 19px var(--font-heading), sans-serif;
+      font: 700 15px var(--font-heading), sans-serif;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -226,13 +226,13 @@ a.start {
   --brass: #f7941e;
   display: inline-flex;
   align-items: center;
-  padding: 18px 44px;
+  padding: 9px 20px;
   border-radius: 999px;
   background: rgba(10, 12, 24, 0.55);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
   color: #fff !important; // thắng màu link chung của Once UI
   font-family: var(--font-heading), sans-serif;
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;

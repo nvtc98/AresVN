@@ -8,7 +8,6 @@ import {
   social,
 } from "@/resources";
 import { PageHero, SectionTitle } from "@/components/fx/PageHero";
-import { SpotlightCard } from "@/components/fx/SpotlightCard";
 import {
   FeaturedTestimonial,
   TestimonialWall,
@@ -58,7 +57,7 @@ export default function TestimonialsPage() {
       </section>
 
       {discord && (
-        <SpotlightCard className={styles.cta}>
+        <div className={styles.cta}>
           <Text variant="heading-strong-l">Muốn để lại vài lời?</Text>
           <Text onBackground="neutral-weak">
             Ghé Discord và nói thẳng với cả rạp xiếc.
@@ -70,7 +69,7 @@ export default function TestimonialsPage() {
             size="m"
             variant="primary"
           />
-        </SpotlightCard>
+        </div>
       )}
     </Column>
   );

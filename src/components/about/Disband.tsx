@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SpotlightCard } from "@/components/fx/SpotlightCard";
 import styles from "./Disband.module.scss";
 
 /**
@@ -423,7 +422,7 @@ export function Disband() {
 
   return (
     <>
-      <SpotlightCard className={styles.card}>
+      <div className={styles.call}>
         <p className={styles.lead}>
           Chúng tôi đã disband, đang disband, sẽ disband và luôn disband.
           <br />
@@ -439,7 +438,7 @@ export function Disband() {
           <span className={styles.buttonGlow} aria-hidden />
           <span className={styles.buttonLabel}>Disband</span>
         </button>
-      </SpotlightCard>
+      </div>
 
       {phase !== "idle" &&
         createPortal(

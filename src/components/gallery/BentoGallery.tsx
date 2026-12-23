@@ -35,7 +35,8 @@ export function BentoGallery({ images }: { images: GalleryImage[] }) {
     <>
       <div className={styles.grid}>
         {images.map((img, i) => {
-          const span = PATTERN[i % PATTERN.length];
+          const alone = i === images.length - 1 && i % PATTERN.length === 0;
+          const span = alone ? "full" : PATTERN[i % PATTERN.length];
           return (
             <button
               key={img.src}
@@ -50,9 +51,11 @@ export function BentoGallery({ images }: { images: GalleryImage[] }) {
                 alt={img.alt}
                 fill
                 sizes={
-                  span === "big" || span === "wide"
-                    ? "(max-width: 720px) 100vw, 560px"
-                    : "(max-width: 720px) 50vw, 280px"
+                  span === "full"
+                    ? "100vw"
+                    : span === "big" || span === "wide"
+                      ? "(max-width: 720px) 100vw, 50vw"
+                      : "(max-width: 720px) 50vw, 25vw"
                 }
                 priority={i < 3}
               />

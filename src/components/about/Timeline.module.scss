@@ -1,10 +1,13 @@
 /* Nền kem lộ qua khe giữa các lát chính là "vết nứt". */
 .crack {
   --skew: 10deg;
-  --lean: 42px; /* phần lát nghiêng lòi ra ở mỗi đầu: tan(skew) * cao / 2 */
+  --h: clamp(460px, 62svh, 640px);
+  /* phần lát nghiêng lòi ra ở mỗi đầu: tan(skew) * cao / 2 */
+  --lean: calc(var(--h) * 0.0892);
   --drop: 32px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   overflow: hidden;
-  border-radius: 16px;
   background: #fff3df;
 }
 
@@ -12,7 +15,7 @@
 .track {
   display: flex;
   gap: 6px;
-  height: 460px;
+  height: var(--h);
   margin: 0 calc(-1 * var(--lean));
   padding: 0;
   list-style: none;
@@ -185,6 +188,7 @@
 @media (max-width: 720px) {
   .crack {
     --skew: 6deg;
+    --h: 460px;
     --lean: 25px;
     --drop: 18px;
   }

@@ -17,35 +17,34 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 28px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--neutral-alpha-medium);
-  background: transparent;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   color: var(--neutral-on-background-weak);
-  font-size: 13px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   transition:
     color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    border-color 0.2s ease;
 
   &:hover {
     color: var(--neutral-on-background-strong);
-    border-color: var(--neutral-alpha-strong);
   }
 }
 
 .chipActive {
   color: var(--neutral-on-background-strong);
   border-color: var(--kind, var(--brand-solid-strong));
-  background: color-mix(in srgb, var(--kind, var(--brand-solid-strong)) 14%, transparent);
 }
 
 .dot {
@@ -65,43 +64,32 @@
 /* ---------- carousel ---------- */
 
 .carousel {
+  --fade-start: 0px;
+  --fade-end: 0px;
   position: relative;
-
-  /* fade the edges that still have more cards behind them */
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 12px;
-    z-index: 2;
-    width: 64px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-
-  &::before {
-    left: 0;
-    background: linear-gradient(to right, var(--page-background), transparent);
-  }
-
-  &::after {
-    right: 0;
-    background: linear-gradient(to left, var(--page-background), transparent);
-  }
 }
 
-.fadeStart::before,
-.fadeEnd::after {
-  opacity: 1;
+/* mờ dần ở phía còn người chưa hiện */
+.fadeStart {
+  --fade-start: 64px;
+}
+
+.fadeEnd {
+  --fade-end: 64px;
 }
 
 .track {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 32px;
   overflow-x: auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scroll-padding: 0 4px;
@@ -115,23 +103,20 @@
 
 .nav {
   position: absolute;
-  top: 34px;
+  top: 16px;
   z-index: 3;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--neutral-alpha-medium);
+  border: 0;
   background: color-mix(in srgb, var(--page-background) 85%, transparent);
   color: var(--neutral-on-background-strong);
   font-size: 16px;
   cursor: pointer;
-  box-shadow: var(--shadow-m);
-  transition:
-    opacity 0.2s ease,
-    border-color 0.2s ease;
+  transition: opacity 0.2s ease;
 
   &:hover {
-    border-color: var(--brand-solid-strong);
+    color: var(--brand-on-background-weak);
   }
 
   &:disabled {
@@ -156,30 +141,12 @@
   position: relative;
   flex: 0 0 230px;
   scroll-snap-align: start;
-  overflow: hidden;
-  border-radius: var(--radius-l);
-  border: 1px solid var(--neutral-alpha-medium);
-  background: color-mix(in srgb, var(--page-background) 72%, transparent);
   animation: cardIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--delay, 0ms);
-  transition:
-    flex-basis 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: flex-basis 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--kind);
-    opacity: 0.7;
-  }
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--kind) 55%, transparent);
+  &:hover .name {
+    color: var(--kind);
   }
 }
 
@@ -193,8 +160,10 @@
 .open {
   flex-basis: 380px;
   scroll-snap-align: center;
-  border-color: var(--kind);
-  box-shadow: 0 16px 40px -16px color-mix(in srgb, var(--kind) 55%, transparent);
+
+  .name {
+    color: var(--kind);
+  }
 
   @media (max-width: 520px) {
     flex-basis: 82vw;
@@ -204,12 +173,13 @@
 .head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 14px 14px 14px 18px;
+  padding: 0;
   border: none;
   background: transparent;
   color: inherit;
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
 }
@@ -220,18 +190,17 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
   overflow: hidden;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--kind) 60%, transparent);
   background: radial-gradient(
     circle at 30% 25%,
     color-mix(in srgb, var(--kind) 55%, #05070b),
     #05070b 80%
   );
   font-family: var(--font-code), monospace;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
   color: #fff;
 
@@ -251,6 +220,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-size: 18px;
   font-weight: 700;
   color: var(--neutral-on-background-strong);
 }
@@ -259,21 +229,15 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--neutral-on-background-weak);
 }
 
 .aresBadge {
-  margin-left: auto;
   flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent-solid-strong) 60%, transparent);
-  background: color-mix(in srgb, var(--accent-solid-strong) 14%, transparent);
-  font-family: var(--font-code), monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: var(--neutral-on-background-strong);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-on-background-weak);
 }
 
 /* ---------- expanded profile ---------- */
@@ -282,7 +246,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 0 18px 18px;
+  padding: 16px 0 0 78px;
   animation: cardIn 0.3s ease both;
 }
 
@@ -305,15 +269,9 @@
 }
 
 .kindBadge {
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--kind) 50%, transparent);
-  background: color-mix(in srgb, var(--kind) 12%, transparent);
-  font-family: var(--font-code), monospace;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--neutral-on-background-strong);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--kind);
 }
 
 .bio {

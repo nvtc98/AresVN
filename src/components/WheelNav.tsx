@@ -46,7 +46,7 @@ const DRAG_PX = 6;
 /** Khe hở giữa logo và mép màn hình; khớp với --gap trong SCSS. */
 const GAP = 8;
 const KNOB_ID = "menu-knob";
-const START_LABEL = "Bắt đầu";
+const START_LABEL = "Bắt đầu →";
 const PLACE_KEY = "aresvn-menu-place";
 
 const point = (r: number, a: number) =>

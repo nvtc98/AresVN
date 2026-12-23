@@ -1,15 +1,22 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: clamp(140px, 15vw, 200px);
+  grid-auto-rows: 18vw;
   grid-auto-flow: dense;
-  gap: 12px;
-  width: 100%;
+  gap: 4px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 
   @media (max-width: 720px) {
     grid-template-columns: repeat(2, 1fr);
-    grid-auto-rows: 140px;
+    grid-auto-rows: 38vw;
   }
+}
+
+/* Ảnh lẻ cuối cùng lấp trọn hàng. */
+.full {
+  grid-column: 1 / -1;
+  grid-row: span 2;
 }
 
 .big {
@@ -30,17 +37,19 @@
   display: block;
   padding: 0;
   overflow: hidden;
-  border-radius: var(--radius-l);
-  border: 1px solid var(--neutral-alpha-medium);
+  border: 0;
   background: #05070b;
   cursor: zoom-in;
   color: #fff;
+  font-family: inherit;
   text-align: left;
   animation: tileIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--delay, 0ms);
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+
+  &:focus-visible {
+    outline: 3px solid var(--brand-solid-strong);
+    outline-offset: -3px;
+  }
 
   img {
     object-fit: cover;
@@ -52,11 +61,6 @@
 
   &:hover,
   &:focus-visible {
-    border-color: var(--brand-solid-strong);
-    box-shadow: 0 0 0 1px var(--brand-solid-strong),
-      0 16px 40px -12px color-mix(in srgb, var(--brand-solid-strong) 50%, transparent);
-    outline: none;
-
     img {
       transform: scale(1.06);
       filter: saturate(1.1) brightness(1);
@@ -142,9 +146,6 @@
   max-height: calc(100vh - 140px);
   margin: 0 auto;
   overflow: hidden;
-  border-radius: var(--radius-l);
-  border: 1px solid color-mix(in srgb, var(--brand-solid-strong) 40%, transparent);
-  box-shadow: 0 30px 90px -20px color-mix(in srgb, var(--brand-solid-strong) 35%, transparent);
   background: #000;
 
   img {
@@ -182,15 +183,14 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 0;
   background: rgba(0, 0, 0, 0.4);
   color: #fff;
   font-size: 16px;
   cursor: pointer;
-  transition: border-color 0.2s ease;
 
   &:hover {
-    border-color: var(--brand-solid-strong);
+    color: var(--brand-on-background-weak);
   }
 }
 

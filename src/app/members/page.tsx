@@ -35,7 +35,7 @@ export default function MembersPage() {
       <PageHero
         kicker={`Đội hình · ${players.length} chiến binh`}
         title={members.label}
-        subtitle="Những gương mặt làm nên rạp xiếc. Bấm vào từng thẻ để xem hồ sơ."
+        subtitle="Những gương mặt làm nên rạp xiếc. Bấm vào từng người để xem hồ sơ."
       />
       <Roster players={players} />
     </Column>

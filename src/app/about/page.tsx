@@ -4,7 +4,6 @@ import { shareMeta } from "@/lib/shareMeta";
 import { baseURL, about, person, social, relationships } from "@/resources";
 import { getActivePlayers } from "@/data/players";
 import { PageHero, SectionTitle } from "@/components/fx/PageHero";
-import { SpotlightCard } from "@/components/fx/SpotlightCard";
 import { StatsStrip } from "@/components/fx/StatsStrip";
 import { Acrostic } from "@/components/about/Acrostic";
 import { Timeline } from "@/components/about/Timeline";
@@ -75,16 +74,16 @@ export default function About() {
       <section>
         <SectionTitle index="01" title={about.intro.title} id="gioi-thieu" />
         <div className={styles.introGrid}>
-          <SpotlightCard className={styles.introCard}>
+          <div className={styles.introText}>
             <Text variant="body-default-l">{about.intro.description}</Text>
-          </SpotlightCard>
-          <SpotlightCard className={styles.mottoCard}>
+          </div>
+          <div className={styles.mottoBlock}>
             <span className={styles.quoteMark} aria-hidden>
               &ldquo;
             </span>
             <p className={styles.motto}>{about.motto}</p>
             <span className={styles.mottoFoot}>— AresVN</span>
-          </SpotlightCard>
+          </div>
         </div>
       </section>
 
@@ -101,19 +100,21 @@ export default function About() {
       <section>
         <SectionTitle index="04" title="Đấu trường" id="dau-truong" />
         <GamesGrid games={about.games} />
-        <div className={styles.aliases}>
+      </section>
+
+      <section>
+        <SectionTitle index="05" title="Tên gọi" id="names" />
+        <ul className={styles.names}>
           {aliases.map((a) => (
-            <span key={a} className={styles.alias}>
-              {a}
-            </span>
+            <li key={a}>{a}</li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {about.youtubeVideoId && (
         <section>
-          <SectionTitle index="05" title="Video giới thiệu" id="video" />
-          <SpotlightCard className={styles.video}>
+          <SectionTitle index="06" title="Video giới thiệu" id="video" />
+          <div className={styles.video}>
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${about.youtubeVideoId}`}
               title="AresVN Introduction Video"
@@ -121,13 +122,13 @@ export default function About() {
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
-          </SpotlightCard>
+          </div>
         </section>
       )}
 
       <section>
         <SectionTitle
-          index={about.youtubeVideoId ? "06" : "05"}
+          index={about.youtubeVideoId ? "07" : "06"}
           title="Không hài lòng?"
           id="disband"
         />

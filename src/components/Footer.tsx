@@ -37,7 +37,6 @@ export const Footer = () => {
           )}
         </Flex>
       </Flex>
-      <Flex height="80" />
     </Column>
   );
 };
