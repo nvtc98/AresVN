@@ -14,6 +14,7 @@ import {
   UserIcon,
   ImageIcon,
   SignpostIcon,
+  UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { useTheme } from "@once-ui-system/core";
 
@@ -27,6 +28,7 @@ import {
   members,
   relationshipsPage,
   testimonialsPage,
+  community,
   gallery,
 } from "@/resources";
 import styles from "./DockNav.module.scss";
@@ -125,6 +127,13 @@ export const DockNav = () => {
       icon: <ChatCircleTextIcon className={styles.icon} />,
       label: testimonialsPage.label,
       routeKey: "/testimonials",
+      matchPrefix: true,
+    },
+    {
+      href: community.path,
+      icon: <UsersThreeIcon className={styles.icon} />,
+      label: community.label,
+      routeKey: "/community",
       matchPrefix: true,
     },
   ];

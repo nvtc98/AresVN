@@ -9,6 +9,9 @@ const withMDX = mdx({
 const nextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   transpilePackages: ["next-mdx-remote"],
+  // DB nhung, chi dung khi chay tren may (trang Community)
+  serverExternalPackages: ["@electric-sql/pglite"],
+  outputFileTracingExcludes: { "/*": ["node_modules/@electric-sql/**"] },
   sassOptions: {
     silenceDeprecations: ["legacy-js-api"],
   },

@@ -340,6 +340,13 @@ const testimonialsPage = {
   description: "Nhận xét về AresVN",
 };
 
+const community = {
+  path: "/community",
+  label: "Cộng đồng",
+  title: "Cộng đồng – AresVN",
+  description: "Nơi AresVN và mọi người nói với tất cả",
+};
+
 const gallery = {
   path: "/gallery",
   label: "Bộ sưu tập",
@@ -538,6 +545,7 @@ export {
   members,
   relationshipsPage,
   testimonialsPage,
+  community,
   gallery,
   relationships,
   friendProfiles,

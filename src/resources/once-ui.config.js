@@ -13,6 +13,7 @@ const routes = {
   "/gallery": true,
   "/relationships": true,
   "/testimonials": true,
+  "/community": true,
   "/test-vanta": true,
   "/test-granim": true,
 };

@@ -10,6 +10,7 @@ export {
   members,
   relationshipsPage,
   testimonialsPage,
+  community,
   gallery,
   relationships,
   friendProfiles,
