@@ -11,6 +11,12 @@
   height: calc(env(safe-area-inset-top, 0px) + 56px);
 }
 
+/* Trang toàn màn hình: chỉ có logo nổi, không chừa chỗ. */
+.floating {
+  position: absolute;
+  height: 0;
+}
+
 .knob {
   position: fixed;
   top: var(--edge);
@@ -72,6 +78,46 @@
       left 0.4s var(--ease);
   }
 
+  /* Trang chủ chỉ có nút giữa trang; bấm nút thì logo bay từ đó về đây. */
+  &[data-home]:not([data-launched]) {
+    visibility: hidden;
+  }
+
+  &[data-launched] {
+    animation: fly 1.5s;
+
+    svg {
+      animation: ticks 1.5s;
+    }
+
+    img {
+      animation: logo 1.5s;
+    }
+
+    /* Hình của nút, co lại thành vòng tròn rồi tan đi. */
+    &::before {
+      content: attr(data-start-label);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: -1;
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      translate: -50% -50%;
+      background: rgba(10, 12, 24, 0.8);
+      box-shadow: inset 0 0 0 1.5px var(--brass);
+      color: #fff;
+      font: 700 19px var(--font-heading), sans-serif;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      animation: shrink 1.5s;
+    }
+  }
+
   &[data-dragging] {
     opacity: 1;
     cursor: grabbing;
@@ -105,6 +151,110 @@
   }
 }
 
+@keyframes fly {
+  0% {
+    opacity: 1;
+    transform: translate(var(--from-x), var(--from-y));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes ticks {
+  0%,
+  18% {
+    opacity: 0;
+    transform: rotate(-50deg) scale(0.8);
+  }
+
+  45%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes logo {
+  0%,
+  10% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shrink {
+  0% {
+    width: var(--from-w);
+    height: var(--from-h);
+    opacity: 1;
+  }
+
+  12% {
+    color: transparent;
+  }
+
+  28% {
+    width: 64px;
+    height: 64px;
+    color: transparent;
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    color: transparent;
+    opacity: 0;
+  }
+}
+
+/* ---------- nút ở trang chủ ---------- */
+
+a.start {
+  --brass: #f7941e;
+  display: inline-flex;
+  align-items: center;
+  padding: 18px 44px;
+  border-radius: 999px;
+  background: rgba(10, 12, 24, 0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+  color: #fff !important; // thắng màu link chung của Once UI
+  font-family: var(--font-heading), sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    background: rgba(10, 12, 24, 0.8);
+    box-shadow: inset 0 0 0 1.5px var(--brass);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 3px;
+  }
+
+  &[data-launched="true"] {
+    visibility: hidden;
+  }
+}
+
 /* ---------- vòng chọn ---------- */
 
 .overlay {
@@ -129,16 +279,12 @@
 }
 
 /* Trang đang xem hiện mờ phía sau, nhuộm màu theo mục đang chọn. */
-.backdrop,
-.cover {
+.backdrop {
   position: absolute;
   inset: 0;
   background-color: #14161c;
-}
-
-.backdrop {
   opacity: 0;
-  backdrop-filter: blur(7px);
+  backdrop-filter: blur(3px);
   transition:
     opacity 0.25s ease,
     background-color 0.35s ease;
@@ -147,7 +293,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.62) 85%);
+    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.42) 85%);
   }
 }
 
@@ -225,31 +371,6 @@
   }
 }
 
-/* ---------- màn che khi chuyển trang ---------- */
-
-.cover {
-  display: none;
-
-  /* Logo giữ nguyên chỗ và cỡ như trong vòng chọn khi màu loang ra. */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35) url("/images/logo/Fantastic_Four_Logo_Glow.webp") center /
-      calc(min(80svh, 96vw) * 0.984) no-repeat;
-  }
-
-  span {
-    position: absolute;
-    left: 5vw;
-    bottom: 7svh;
-    font-size: clamp(48px, 11vw, 170px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .knob,
   .knob svg,
@@ -257,5 +378,12 @@
   .wheel,
   .wheel path {
     transition: none;
+  }
+
+  .knob,
+  .knob svg,
+  .knob img,
+  .knob::before {
+    animation: none !important;
   }
 }

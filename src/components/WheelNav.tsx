@@ -3,10 +3,12 @@
 import { type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import classNames from "classnames";
 import {
   about,
   blog,
+  chronicle,
   community,
   gallery,
   home,
@@ -43,6 +45,8 @@ const HOLD_MS = 220;
 const DRAG_PX = 6;
 /** Khe hở giữa logo và mép màn hình; khớp với --gap trong SCSS. */
 const GAP = 8;
+const KNOB_ID = "menu-knob";
+const START_LABEL = "Bắt đầu";
 const PLACE_KEY = "aresvn-menu-place";
 
 const point = (r: number, a: number) =>
@@ -56,34 +60,6 @@ const slicePath = (i: number) => {
 
 const tickPath = (i: number) =>
   `M${point(45, (i - 0.5) * STEP + 0.09)}A45 45 0 0 1 ${point(45, (i + 0.5) * STEP - 0.09)}`;
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Múi thứ i nở ra từ tâm màn hình cho tới khi phủ kín. */
-function growSlice(el: HTMLElement, i: number, ms: number) {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const radius = Math.hypot(w, h);
-  const start = performance.now();
-  return new Promise<void>((resolve) => {
-    const frame = () => {
-      const t = Math.min(1, (performance.now() - start) / ms);
-      if (t === 1) {
-        el.style.clipPath = "none";
-        resolve();
-        return;
-      }
-      const spread = STEP / 2 + (Math.PI - STEP / 2) * (1 - (1 - t) ** 3);
-      const edge = Array.from({ length: 25 }, (_, q) => {
-        const a = i * STEP - spread + (2 * spread * q) / 24;
-        return `${w / 2 + radius * Math.sin(a)}px ${h / 2 - radius * Math.cos(a)}px`;
-      });
-      el.style.clipPath = `polygon(${w / 2}px ${h / 2}px, ${edge.join(", ")})`;
-      requestAnimationFrame(frame);
-    };
-    frame();
-  });
-}
 
 /** Đặt logo ở tỉ lệ (x, y) của màn hình, 0..1 mỗi chiều. */
 function place(knob: HTMLElement, x: number, y: number) {
@@ -190,30 +166,58 @@ function useDraggable() {
 }
 
 /**
+ * Nút ở trang chủ, dẫn vào trang Thông tin. Bấm thì nút co lại thành logo, bay về chỗ của
+ * menu nổi và ở lại đó, để người xem hiểu logo chính là nơi mở menu.
+ */
+export function HomeStart() {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [launched, setLaunched] = useState(false);
+
+  const launch = (e: MouseEvent) => {
+    const knob = document.getElementById(KNOB_ID);
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !knob || !ref.current) return;
+    const from = ref.current.getBoundingClientRect();
+    const to = knob.getBoundingClientRect();
+    knob.style.setProperty("--from-x", `${from.left + from.width / 2 - to.left - to.width / 2}px`);
+    knob.style.setProperty("--from-y", `${from.top + from.height / 2 - to.top - to.height / 2}px`);
+    knob.style.setProperty("--from-w", `${from.width}px`);
+    knob.style.setProperty("--from-h", `${from.height}px`);
+    knob.dataset.launched = "true";
+    setLaunched(true);
+  };
+
+  return (
+    <Link ref={ref} href="/about" className={styles.start} data-launched={launched} onClick={launch}>
+      {START_LABEL}
+    </Link>
+  );
+}
+
+/**
  * Điều hướng chính: logo mờ ở góc trên trái, bấm (hoặc phím Q) thì bung vòng chọn
  * giữa màn hình. Logo kéo được và tự dính mép. Giữ Q, rê chuột rồi thả là tới thẳng trang.
  */
-export function WheelNav() {
+export function WheelNav({ floating = false }: { floating?: boolean }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
+  // Biên niên sử là phần mở rộng của trang Thông tin nên tính là đang ở đó.
+  const section = pathname === chronicle.path ? "/about" : pathname;
   const current = PAGES.findIndex((p) =>
-    p.href === "/" ? pathname === "/" : pathname === p.href || pathname.startsWith(`${p.href}/`),
+    p.href === "/" ? section === "/" : section === p.href || section.startsWith(`${p.href}/`),
   );
 
   const knob = useDraggable();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const coverRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(-1);
-  const [target, setTarget] = useState(-1);
 
   // Trình xử lý phím và chuyển trang chạy ngoài render nên đọc trạng thái qua ref.
-  const live = useRef({ open, selected, pathname, current, busy: false, held: 0, aimed: false });
+  const live = useRef({ open, selected, pathname, current, held: 0, aimed: false });
   live.current = { ...live.current, open, selected, pathname, current };
 
   const show = useCallback(() => {
     const dialog = dialogRef.current;
-    if (!dialog || dialog.open || live.current.busy) return;
+    if (!dialog || dialog.open) return;
     for (const p of PAGES) router.prefetch(p.href);
     dialog.showModal();
     const links = dialog.querySelectorAll("a");
@@ -224,52 +228,38 @@ export function WheelNav() {
   }, [router]);
 
   const hide = useCallback(() => {
-    if (live.current.busy) return;
     live.current.held = 0;
     setOpen(false);
     setSelected(-1);
     dialogRef.current?.close();
   }, []);
 
+  /** Vòng vẫn mở với múi đã chọn sáng lên, trang mới tới là đóng ngay (effect bên dưới). */
   const go = useCallback(
-    async (i: number) => {
+    (i: number) => {
       const page = PAGES[i];
-      const cover = coverRef.current;
-      if (!page || !cover || live.current.busy) return;
+      if (!page) return;
       if (page.href === live.current.pathname) {
         hide();
         return;
       }
-      live.current.busy = true;
       live.current.held = 0;
       setSelected(i);
-      setTarget(i);
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      cover.style.display = "block";
-      cover.style.opacity = "1";
       router.push(page.href);
-      await growSlice(cover, i, reduced ? 0 : 460);
-      for (let t = 0; live.current.pathname !== page.href && t < 8000; t += 50) await wait(50);
-      await wait(200); // trang mới kịp vẽ xong rồi mới mở màn che
-      setOpen(false);
-      await cover.animate({ opacity: [1, 0] }, { duration: 400, fill: "forwards" }).finished;
-      dialogRef.current?.close();
-      for (const a of cover.getAnimations()) a.cancel();
-      cover.style.display = "none";
-      live.current.busy = false;
-      setSelected(-1);
-      setTarget(-1);
     },
     [hide, router],
   );
 
-  // Đổi trang bằng nút Back khi vòng đang mở thì đóng vòng lại.
+  // Tới trang mới (kể cả bằng nút Back) thì đóng vòng lại.
   // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi đổi trang
-  useEffect(() => hide(), [pathname]);
+  useEffect(() => {
+    hide();
+    if (pathname === "/") delete knob.ref.current?.dataset.launched;
+  }, [pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || live.current.busy) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
       if (e.code === "KeyQ" && !e.repeat) {
         if (live.current.open) {
@@ -312,7 +302,7 @@ export function WheelNav() {
 
   // Đang giữ Q thì chỉ cần hất chuột về hướng nào là chọn múi đó.
   const aim = (e: PointerEvent) => {
-    if (!live.current.held || live.current.busy) return;
+    if (!live.current.held) return;
     const dx = e.clientX - window.innerWidth / 2;
     const dy = e.clientY - window.innerHeight / 2;
     if (Math.hypot(dx, dy) < 60) return;
@@ -329,12 +319,15 @@ export function WheelNav() {
   };
 
   return (
-    <nav className={styles.nav} aria-label="Điều hướng chính">
+    <nav className={classNames(styles.nav, floating && styles.floating)} aria-label="Điều hướng chính">
       <button
         type="button"
         ref={knob.ref}
         className={styles.knob}
+        id={KNOB_ID}
         data-snap
+        data-start-label={START_LABEL}
+        data-home={pathname === "/" || undefined}
         {...knob.handlers}
         onClick={() => !knob.justDragged() && show()}
         aria-label="Mở menu"
@@ -363,7 +356,7 @@ export function WheelNav() {
       >
         <div
           className={styles.backdrop}
-          style={{ backgroundColor: `${PAGES[selected]?.tint ?? "#14161c"}73` }} // 73 = 45% đậm
+          style={{ backgroundColor: `${PAGES[selected]?.tint ?? "#14161c"}4d` }} // 4d = 30% đậm
           aria-hidden
         />
 
@@ -377,8 +370,8 @@ export function WheelNav() {
               aria-current={i === current ? "page" : undefined}
               data-selected={i === selected}
               onClick={(e) => onLink(e, i)}
-              onPointerEnter={(e) => e.pointerType !== "touch" && !live.current.busy && setSelected(i)}
-              onFocus={() => !live.current.busy && setSelected(i)}
+              onPointerEnter={(e) => e.pointerType !== "touch" && setSelected(i)}
+              onFocus={() => setSelected(i)}
             >
               <path d={slicePath(i)} />
             </a>
@@ -405,15 +398,6 @@ export function WheelNav() {
             ))}
           </g>
         </svg>
-
-        <div
-          ref={coverRef}
-          className={styles.cover}
-          style={{ backgroundColor: PAGES[target]?.tint }}
-          aria-hidden
-        >
-          {target >= 0 && <span>{PAGES[target].label}</span>}
-        </div>
       </dialog>
     </nav>
   );

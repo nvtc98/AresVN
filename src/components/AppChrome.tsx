@@ -7,7 +7,7 @@ import { DynamicBackground } from "@/components/DynamicBackground";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { RouteGuard } from "@/components/RouteGuard";
 
-// Các route hiển thị "trần" - không background, menu hay footer.
+// Các route hiển thị "trần" - chỉ có menu nổi, không background hay footer.
 // Thêm route vào đây (vd: "/special") để ẩn chrome.
 const FULLSCREEN_ROUTES: string[] = ["/bien-nien-su"];
 
@@ -20,14 +20,17 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   if (isFullscreen) {
     // Trang độc lập: chiếm toàn màn hình, vẫn giữ RouteGuard để kiểm soát truy cập.
     return (
-      <Flex
-        fillWidth
-        style={{ minHeight: "100vh" }}
-        horizontal="center"
-        vertical="center"
-      >
-        <RouteGuard>{children}</RouteGuard>
-      </Flex>
+      <>
+        <WheelNav floating />
+        <Flex
+          fillWidth
+          style={{ minHeight: "100vh" }}
+          horizontal="center"
+          vertical="center"
+        >
+          <RouteGuard>{children}</RouteGuard>
+        </Flex>
+      </>
     );
   }
 

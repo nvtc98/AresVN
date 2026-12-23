@@ -10,6 +10,7 @@ import {
   LetterFx,
   GlitchFx,
 } from "@once-ui-system/core";
+import { HomeStart } from "@/components/WheelNav";
 import { home, about, person, baseURL } from "@/resources";
 
 const glitchCharset = [
@@ -139,6 +140,10 @@ export default function Home() {
                 Việt Chiến Thần · Est. 2019
               </LetterFx>
             </Text>
+          </RevealFx>
+
+          <RevealFx translateY="8" delay={0.6} horizontal="center" paddingTop="24">
+            <HomeStart />
           </RevealFx>
         </Column>
       </Flex>
