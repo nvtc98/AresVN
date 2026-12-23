@@ -1,0 +1,410 @@
+import Image from "next/image";
+import type { TimelineItem } from "@/components/about/Timeline";
+import styles from "./Film.module.scss";
+
+export interface CastMember {
+  name: string;
+  img: string;
+}
+
+/** Năm người có mặt lúc Genesis (theo mô tả trong timeline). */
+export const FOUNDERS = ["h1enle", "Hyle", "Breezee", "env1", "D O R M"];
+
+export const clamp = (x: number) => Math.min(1, Math.max(0, x));
+/** Tiến độ của p trong khoảng [a, b], kẹp về 0..1. */
+export const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+type Update = (root: HTMLElement, p: number) => void;
+
+interface SceneDef {
+  /** Độ dài cảnh, tính bằng số màn hình phải cuộn. */
+  length: number;
+  /** Điểm dừng đẹp nhất của cảnh: dùng khi nhảy tới cảnh và khi giảm chuyển động. */
+  rest: number;
+  /** Cảnh vào bằng cắt thẳng thay vì mờ dần. */
+  cut?: boolean;
+  /** Cảnh tự hiện tiêu đề, không dùng phụ đề chung. */
+  ownTitle?: boolean;
+  /** Cảnh tự hiện cả tiêu đề lẫn mô tả. */
+  ownCaption?: boolean;
+  render: (ctx: { item: TimelineItem; cast: CastMember[] }) => React.ReactNode;
+  update?: Update;
+}
+
+const part = (root: HTMLElement, name: string) =>
+  root.querySelector<HTMLElement>(`[data-part="${name}"]`);
+const parts = (root: HTMLElement, name: string) =>
+  Array.from(root.querySelectorAll<HTMLElement>(`[data-part="${name}"]`));
+
+const Still = ({ item }: { item: TimelineItem }) =>
+  item.img ? (
+    <div className={styles.still} data-part="still">
+      <Image src={item.img} alt="" fill sizes="100vw" />
+    </div>
+  ) : null;
+
+/* ---------- mở đầu: năm cái tên tiến lại gần nhau ---------- */
+
+const FAR = [
+  [-34, -34],
+  [34, -30],
+  [-32, 32],
+  [35, 26],
+  [4, -40],
+];
+
+export const prologue: SceneDef = {
+  length: 2.2,
+  rest: 0.85,
+  render: () => (
+    <>
+      <div className={styles.clock} data-part="clock">
+        10:13
+      </div>
+      <p className={styles.hint} data-part="hint">
+        Cuộn để chiếu phim
+      </p>
+      {FOUNDERS.map((name) => (
+        <span key={name} className={styles.founder} data-part="founder">
+          {name}
+        </span>
+      ))}
+    </>
+  ),
+  update: (root, p) => {
+    const e = ease(seg(p, 0.12, 0.85));
+    const { clientWidth: w, clientHeight: h } = root;
+    parts(root, "founder").forEach((el, i) => {
+      const x = (FAR[i][0] * (1 - e) * w) / 100;
+      const y = (FAR[i][1] * (1 - e) * h) / 100 + (i - 2) * e * h * 0.15;
+      el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+      el.style.opacity = String(seg(p, 0.04, 0.25));
+    });
+    part(root, "clock")!.style.opacity = String(1 - seg(p, 0.05, 0.4));
+    part(root, "hint")!.style.opacity = String(1 - seg(p, 0, 0.08));
+  },
+};
+
+/* ---------- kính vạn hoa ---------- */
+
+let kaleidoscopeImg: HTMLImageElement | null = null;
+
+function drawKaleidoscope(root: HTMLElement, p: number) {
+  const canvas = root.querySelector("canvas");
+  const ctx = canvas?.getContext("2d");
+  if (!canvas || !ctx) return;
+  if (!kaleidoscopeImg) {
+    kaleidoscopeImg = new window.Image();
+    kaleidoscopeImg.src = canvas.dataset.src ?? "";
+  }
+  const img = kaleidoscopeImg;
+  if (!img.complete || !img.naturalWidth) {
+    // Vẽ lại khi ảnh tải xong, theo tiến độ mới nhất.
+    canvas.dataset.p = String(p);
+    img.onload = () => drawKaleidoscope(root, Number(canvas.dataset.p));
+    return;
+  }
+
+  const w = root.clientWidth;
+  const h = root.clientHeight;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+
+  const wedges = 12;
+  const angle = (Math.PI * 2) / wedges;
+  const radius = Math.hypot(w, h) / 2;
+  const scale = radius / 330;
+
+  ctx.setTransform(1, 0, 0, 1, w / 2, h / 2);
+  ctx.rotate(p * 0.7);
+  for (let i = 0; i < wedges; i++) {
+    ctx.save();
+    ctx.rotate(i * angle);
+    if (i % 2) ctx.scale(1, -1);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, radius, -angle / 2 - 0.004, angle / 2 + 0.004);
+    ctx.closePath();
+    ctx.clip();
+    ctx.rotate(p * 2.2);
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, -560 - p * 80, -400 + p * 50, 1200, 800);
+    ctx.restore();
+  }
+}
+
+/* ---------- các cảnh theo id trong about.timeline ---------- */
+
+const TEAR = "100% 40%, 78% 47%, 63% 41%, 47% 53%, 30% 46%, 14% 57%, 0 50%";
+const TEAR_BACK = "0 50%, 14% 57%, 30% 46%, 47% 53%, 63% 41%, 78% 47%, 100% 40%";
+
+const SCENES: Record<string, SceneDef> = {
+  genesis: {
+    length: 2.4,
+    rest: 0.85,
+    cut: true,
+    render: ({ item }) => (
+      <>
+        <Still item={item} />
+        <div className={styles.wordmark} data-part="wordmark" aria-hidden>
+          AresVN
+        </div>
+        <div
+          className={styles.tear}
+          data-part="tear"
+          style={{ clipPath: `polygon(0 0, 100% 0, ${TEAR})` }}
+        />
+        <div
+          className={styles.tear}
+          data-part="tear"
+          style={{ clipPath: `polygon(${TEAR_BACK}, 100% 100%, 0 100%)` }}
+        />
+      </>
+    ),
+    update: (root, p) => {
+      const open = Math.pow(seg(p, 0.1, 0.6), 2.2) * 105 + seg(p, 0.02, 0.1) * 0.5;
+      const [top, bottom] = parts(root, "tear");
+      top.style.transform = `translateY(${-open}%)`;
+      bottom.style.transform = `translateY(${open}%)`;
+      part(root, "still")!.style.transform = `scale(${1.3 - p * 0.3})`;
+      part(root, "wordmark")!.style.opacity = String(1 - seg(p, 0.52, 0.66));
+      part(root, "caption")!.style.opacity = String(seg(p, 0.66, 0.8));
+    },
+  },
+
+  kaleidoscope: {
+    length: 2.2,
+    rest: 0.6,
+    render: ({ item }) => <canvas className={styles.canvas} data-src={item.img} />,
+    update: drawKaleidoscope,
+  },
+
+  "civil-war": {
+    length: 2,
+    rest: 0.75,
+    ownTitle: true,
+    render: ({ item }) => (
+      <>
+        <div className={`${styles.half} ${styles.halfLeft}`} data-part="half">
+          <Still item={item} />
+          <h2>Civil War</h2>
+        </div>
+        <div className={`${styles.half} ${styles.halfRight}`} data-part="half">
+          <Still item={item} />
+          <h2 aria-hidden>Civil War</h2>
+        </div>
+      </>
+    ),
+    update: (root, p) => {
+      const d = ease(seg(p, 0.2, 0.9)) * 17;
+      const [left, right] = parts(root, "half");
+      left.style.transform = `translateY(${-d}%)`;
+      right.style.transform = `translateY(${d}%)`;
+    },
+  },
+
+  // Avatar bị tráo sang người khác rồi trở lại như cũ.
+  "emblem-lost": {
+    length: 2,
+    rest: 0.6,
+    render: ({ cast }) => (
+      <div className={styles.emblems}>
+        {cast.map((m, i) => (
+          <div key={m.name}>
+            <Image src={m.img} alt="" fill sizes="(max-width: 720px) 50vw, 40vw" />
+            <div data-part="swap">
+              <Image
+                src={cast[(i + 3) % cast.length].img}
+                alt=""
+                fill
+                sizes="(max-width: 720px) 50vw, 40vw"
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    ),
+    update: (root, p) => {
+      parts(root, "swap").forEach((el, i) => {
+        const t = seg(p, 0.2 + i * 0.03, 0.38 + i * 0.03) - seg(p, 0.8, 0.92);
+        const hidden = (1 - t) * 100;
+        el.style.clipPath = i % 2 ? `inset(${hidden}% 0 0 0)` : `inset(0 0 ${hidden}% 0)`;
+      });
+    },
+  },
+
+  nnn: {
+    length: 1.6,
+    rest: 0.6,
+    render: () => (
+      <p className={styles.notice} data-part="notice" aria-hidden>
+        Nomad has left the team
+      </p>
+    ),
+    update: (root, p) => {
+      part(root, "notice")!.style.opacity = String(1 - seg(p, 0.5, 1) * 0.65);
+    },
+  },
+
+  eee: {
+    length: 2.8,
+    rest: 0.5,
+    render: () => (
+      <div className={styles.rift} aria-hidden>
+        <span className={styles.days} data-part="days">
+          60
+        </span>
+        <span className={styles.env} data-part="env">
+          env1
+        </span>
+      </div>
+    ),
+    update: (root, p) => {
+      const t = seg(p, 0.12, 0.92);
+      const env = part(root, "env")!;
+      part(root, "days")!.textContent = String(Math.round(60 * (1 - t)));
+      env.style.filter = `blur(${t * t * 38}px)`;
+      env.style.opacity = String(1 - t * t);
+      env.style.letterSpacing = `${t * 0.4}em`;
+      env.style.marginRight = `${t * -0.4}em`;
+    },
+  },
+
+  assemble: {
+    length: 2,
+    rest: 0.6,
+    render: ({ item }) => <Still item={item} />,
+    update: (root, p) => {
+      part(root, "still")!.style.transform = `scale(${1 + p * 0.14})`;
+    },
+  },
+
+  // Vết rách khép lại, rồi một ánh nhìn mở ra trong bóng tối.
+  ee: {
+    length: 2.2,
+    rest: 0.8,
+    render: () => (
+      <>
+        <div className={styles.closing} data-part="closing" />
+        <div className={styles.eye} data-part="eye" />
+      </>
+    ),
+    update: (root, p) => {
+      const close = ease(seg(p, 0.05, 0.5));
+      const look = ease(seg(p, 0.55, 0.8));
+      const closing = part(root, "closing")!;
+      closing.style.transform = `scaleX(${1 - close * 0.995})`;
+      closing.style.opacity = String(1 - seg(p, 0.48, 0.56));
+      const eye = part(root, "eye")!;
+      eye.style.clipPath = `ellipse(50% ${look * 50}% at 50% 50%)`;
+      eye.style.opacity = String(look);
+    },
+  },
+
+  // Cả đội tắt dần, Hyle trước tiên, chỉ còn D O R M.
+  ttt: {
+    length: 2.2,
+    rest: 0.75,
+    render: ({ cast }) => (
+      <div className={styles.fasting} aria-hidden>
+        {cast
+          .filter((m) => m.name !== "env1")
+          .map((m) => (
+            <span key={m.name} data-part="faster" data-name={m.name}>
+              {m.name}
+            </span>
+          ))}
+      </div>
+    ),
+    update: (root, p) => {
+      const all = parts(root, "faster");
+      const order = [
+        ...all.filter((el) => el.dataset.name === "Hyle"),
+        ...all.filter((el) => el.dataset.name !== "Hyle" && el.dataset.name !== "D O R M"),
+      ];
+      order.forEach((el, i) => {
+        const from = 0.15 + (i * 0.5) / order.length;
+        el.style.opacity = String(1 - seg(p, from, from + 0.1) * 0.88);
+      });
+    },
+  },
+
+  eat: {
+    length: 1.8,
+    rest: 0.6,
+    cut: true,
+    render: () => (
+      <div className={styles.eat} aria-hidden>
+        <span data-part="eat">EAT!</span>
+      </div>
+    ),
+    update: (root, p) => {
+      part(root, "eat")!.style.transform = `scale(${0.7 + ease(seg(p, 0, 0.35)) * 0.3})`;
+    },
+  },
+
+  "ao-choang": {
+    length: 1.8,
+    rest: 0.8,
+    render: () => (
+      <div className={styles.emblem}>
+        <Image src="/images/logo/AresVN-logo.png" alt="" fill sizes="60vh" />
+        <div data-part="cloak">
+          <Image src="/images/logo/AresVN-logo.png" alt="" fill sizes="60vh" />
+        </div>
+      </div>
+    ),
+    update: (root, p) => {
+      const t = ease(seg(p, 0.12, 0.7));
+      part(root, "cloak")!.style.clipPath = `inset(0 0 ${(1 - t) * 100}% 0)`;
+    },
+  },
+
+  // Hồ sơ điều tra: lùi dần từ gương mặt dưới mũ trùm ra toàn banner, rồi mô tả
+  // bị bôi đen lộ ra từng từ. Cuối cảnh chữ rút đi, trả lại banner nguyên vẹn.
+  dormsday: {
+    length: 3,
+    rest: 0.8,
+    cut: true,
+    ownCaption: true,
+    render: ({ item }) => (
+      <>
+        <h2 className={styles.srOnly}>{item.title}</h2>
+        <div className={styles.caseBackdrop}>
+          <Image src={item.img ?? ""} alt="" fill sizes="50vw" />
+        </div>
+        <div className={styles.caseFile}>
+          <div className={styles.caseBanner} data-part="banner">
+            <Image src={item.img ?? ""} alt="" fill sizes="(max-width: 720px) 250vw, 100vw" />
+          </div>
+          <p className={styles.caseText} data-part="case">
+            {(item.text.match(/D O R M\S*|\S+/g) ?? []).map((word, i) => (
+              <span key={i} data-part="word">
+                {word.replaceAll(" ", "\u00a0")}{" "}
+              </span>
+            ))}
+          </p>
+        </div>
+      </>
+    ),
+    update: (root, p) => {
+      part(root, "banner")!.style.transform = `scale(${1 + 1.5 * (1 - ease(seg(p, 0.04, 0.42)))})`;
+      part(root, "case")!.style.opacity = String(seg(p, 0.36, 0.44) * (1 - seg(p, 0.88, 0.95)));
+      const words = parts(root, "word");
+      const shown = seg(p, 0.46, 0.76) * words.length;
+      words.forEach((el, i) => {
+        el.dataset.redacted = String(i >= shown);
+      });
+    },
+  },
+};
+
+/** Sự kiện chưa có cảnh riêng: chỉ hiện ảnh (nếu có) và phụ đề. */
+const fallback: SceneDef = {
+  length: 1.5,
+  rest: 0.6,
+  render: ({ item }) => <Still item={item} />,
+};
+
+export const sceneFor = (id: string): SceneDef => SCENES[id] ?? fallback;

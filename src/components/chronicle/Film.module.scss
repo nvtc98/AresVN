@@ -1,0 +1,567 @@
+/* Trang Biên niên sử: khung phim đứng yên, cuộn trang để tua. */
+
+.film {
+  position: relative;
+  width: 100%;
+  height: calc(var(--total) * 100svh);
+  background: #000;
+}
+
+.screen {
+  --bar: 11svh;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-body), sans-serif;
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-heading), sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 720px) {
+    --bar: 9svh;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- hai dải đen trên dưới ---------- */
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  padding: 0 3vw;
+  background: #000;
+}
+
+.barTop {
+  top: 0;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.barBottom {
+  bottom: 0;
+  justify-content: center;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #cbd5e1;
+  text-decoration: none;
+
+  img {
+    width: auto;
+    height: 5svh;
+  }
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.when {
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px clamp(14px, 2.6vw, 44px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(13px, 1.25vw, 19px);
+  font-weight: 600;
+  white-space: nowrap;
+
+  li {
+    transition:
+      opacity 0.7s ease,
+      filter 0.7s ease,
+      color 0.4s ease;
+  }
+
+  [data-state="off"] {
+    opacity: 0;
+  }
+
+  [data-state="left"] {
+    opacity: 0.45;
+    text-decoration: line-through 2px #f43f5e;
+  }
+
+  [data-state="void"] {
+    opacity: 0.14;
+    filter: blur(6px);
+  }
+
+  [data-state="back"] {
+    color: #f59e0b;
+  }
+}
+
+/* ---------- thanh tua ---------- */
+
+.rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--bar);
+  z-index: 21;
+  display: flex;
+  height: 24px;
+  transform: translateY(50%);
+
+  a {
+    position: relative;
+    flex: var(--n) 0 0;
+    outline: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      top: 50%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: linear-gradient(
+        90deg,
+        var(--c) calc(var(--p, 0) * 100%),
+        #3f4552 0
+      );
+      /* Viền đen để vạch không chìm vào cảnh nền vàng. */
+      box-shadow: 0 0 0 2px #000;
+    }
+
+    &:hover::before,
+    &:focus-visible::before {
+      height: 8px;
+    }
+
+    &:hover span,
+    &:focus-visible span {
+      opacity: 1;
+    }
+  }
+
+  span {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    padding: 6px 12px;
+    transform: translateX(-50%);
+    background: #000;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  a:nth-child(-n + 2) span {
+    left: 0;
+    transform: none;
+  }
+
+  a:nth-last-child(-n + 2) span {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  @media (hover: none) {
+    span {
+      display: none;
+    }
+  }
+}
+
+/* ---------- khung cảnh và phụ đề ---------- */
+
+.scene {
+  position: absolute;
+  inset: var(--bar) 0;
+  overflow: hidden;
+  /* Giữ phụ đề của cảnh trước nằm dưới cảnh sau, kể cả khi cắt thẳng. */
+  isolation: isolate;
+  visibility: hidden;
+  background: #000;
+
+  &:first-of-type {
+    visibility: visible;
+  }
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 22svh 6vw 6svh;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 62%);
+
+  p {
+    max-width: 68ch;
+    margin: 0;
+    font-size: clamp(15px, 1.3vw, 19px);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  h2 + p {
+    margin-top: 16px;
+  }
+}
+
+.screen .phase {
+  font-size: clamp(42px, 9vw, 150px);
+}
+
+.screen .event {
+  font-size: clamp(28px, 4.4vw, 72px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.captionDark {
+  background: none;
+  color: #1c0f00;
+}
+
+/* ---------- mở đầu, Genesis ---------- */
+
+.clock,
+.wordmark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.clock {
+  font-size: clamp(90px, 23vw, 380px);
+}
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6svh;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+}
+
+.founder {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(24px, 4.2vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.wordmark {
+  font-size: clamp(70px, 19vw, 330px);
+  text-shadow: 0 0 60px rgba(56, 189, 248, 0.5);
+}
+
+.tear {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Civil War ---------- */
+
+.half {
+  position: absolute;
+  inset: 0;
+
+  h2 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 15vw;
+    white-space: nowrap;
+  }
+}
+
+.halfLeft {
+  clip-path: polygon(0 0, 54% 0, 46% 100%, 0 100%);
+}
+
+.halfRight {
+  clip-path: polygon(54.4% 0, 100% 0, 100% 100%, 46.4% 100%);
+}
+
+/* ---------- Emblem Lost, NNN, EEE ---------- */
+
+.emblems {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+
+  > div {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-part="swap"] {
+    position: absolute;
+    inset: 0;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  @media (max-width: 720px) {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-columns: auto;
+  }
+}
+
+.notice {
+  position: absolute;
+  inset: 0 6vw 24svh;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(38px, 7.4vw, 124px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rift {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #2b1660, #05030c 70%);
+
+  span {
+    position: absolute;
+    inset: 0 0 12svh;
+    display: grid;
+    place-content: center;
+    font-family: var(--font-heading), sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .days {
+    font-size: min(60svh, 62vw);
+    color: #a78bfa;
+    opacity: 0.28;
+  }
+
+  .env {
+    font-size: clamp(100px, 27vw, 460px);
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- EE, TTT, EAT ---------- */
+
+.closing {
+  position: absolute;
+  inset: 0 18vw;
+  clip-path: polygon(50% 0, 62% 22%, 56% 41%, 78% 60%, 60% 78%, 52% 100%, 42% 80%, 22% 57%, 45% 38%, 37% 18%);
+  background: linear-gradient(#a78bfa, #fff 50%, #6d4be0);
+}
+
+.eye {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: min(74vw, 980px);
+  aspect-ratio: 2.8;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #000 0 5%, #fff6e0 5.5% 7%, var(--c) 11%, transparent 26%),
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%);
+}
+
+.fasting {
+  position: absolute;
+  inset: 0 6vw 26svh;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.1em 0.5em;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(34px, 6.4vw, 108px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+.eat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding-bottom: 20svh;
+  background: #f59e0b;
+  color: #1c0f00;
+  font-family: var(--font-heading), sans-serif;
+  font-size: min(33vw, 62svh);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+}
+
+/* ---------- áo choàng ---------- */
+
+.emblem {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(48svh, 70vw);
+  aspect-ratio: 0.96;
+  transform: translate(-50%, -50%);
+
+  img {
+    object-fit: contain;
+  }
+
+  > img {
+    filter: grayscale(1) brightness(0.28);
+  }
+
+  [data-part="cloak"] {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* ---------- DORM'sday ---------- */
+
+.caseBackdrop {
+  position: absolute;
+  inset: -40px;
+
+  img {
+    object-fit: cover;
+    filter: blur(28px) brightness(0.4);
+  }
+}
+
+/* Khung đúng tỉ lệ banner 16:9 để không cắt mất logo hay viền. */
+.caseFile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, (100svh - 2 * var(--bar)) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+.caseBanner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 84% 26%;
+}
+
+/* Nằm trong khoảng kính màu giữa dòng ngày và logo của banner. */
+.caseText {
+  position: absolute;
+  left: 5.6%;
+  top: 15.5%;
+  width: 47%;
+  margin: 0;
+  font-size: 2.3cqw;
+  font-weight: 700;
+  line-height: 1.6;
+
+  span {
+    padding: 0.14em 0;
+    background: rgba(2, 14, 7, 0.86);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: color 0.25s ease;
+  }
+
+  [data-redacted="true"] {
+    color: transparent;
+  }
+}
+
+@media (max-width: 720px) {
+  .caseFile {
+    top: 34%;
+  }
+
+  .caseText {
+    top: calc(100% + 28px);
+    left: 24px;
+    right: 24px;
+    width: auto;
+    font-size: 19px;
+  }
+}

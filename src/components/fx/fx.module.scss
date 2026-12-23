@@ -67,6 +67,11 @@
   margin-bottom: 24px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--neutral-alpha-weak);
+
+  /* chừa chỗ cho dock khi nhảy tới #id */
+  h2 {
+    scroll-margin-top: 120px;
+  }
 }
 
 .sectionIndex {

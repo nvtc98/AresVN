@@ -1,0 +1,241 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import classNames from "classnames";
+import { PHASE_COLORS, type TimelineItem } from "@/components/about/Timeline";
+import { FOUNDERS, type CastMember, clamp, prologue, sceneFor, seg } from "./scenes";
+import styles from "./Film.module.scss";
+
+interface FilmProps {
+  title: string;
+  items: TimelineItem[];
+  cast: CastMember[];
+}
+
+/** Phần đầu của mỗi cảnh dùng để hiện chồng lên cảnh trước. */
+const FADE = 0.14;
+
+/**
+ * Biên niên sử dạng phim: khung hình đứng yên, thanh cuộn là tua phim. Mọi thay
+ * đổi theo cuộn được ghi thẳng vào DOM nên React không phải render lại.
+ */
+export function Film({ title, items, cast }: FilmProps) {
+  const filmRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+
+  const scenes = useMemo(() => {
+    let start = 0;
+    let phase = -1;
+    const add = (id: string, name: string, date: string, length: number, rest: number, color: string) => {
+      const scene = { id, name, date, length, rest, color, start };
+      start += length;
+      return scene;
+    };
+    const list = [
+      add("mo-dau", "Mở đầu", items[0]?.date ?? "", prologue.length, prologue.rest, PHASE_COLORS[0]),
+    ];
+    for (const item of items) {
+      if (item.kind === "phase") phase++;
+      const def = sceneFor(item.id);
+      const color = PHASE_COLORS[Math.max(0, phase) % PHASE_COLORS.length];
+      list.push(add(item.id, item.title, item.date, def.length, def.rest, color));
+    }
+    return list;
+  }, [items]);
+
+  const total = scenes.reduce((sum, s) => sum + s.length, 0);
+
+  useEffect(() => {
+    const film = filmRef.current;
+    const screen = screenRef.current;
+    if (!film || !screen) return;
+
+    const els = Array.from(screen.querySelectorAll<HTMLElement>("[data-scene]"));
+    const ticks = Array.from(screen.querySelectorAll<HTMLElement>("[data-tick]"));
+    const members = Array.from(screen.querySelectorAll<HTMLElement>("[data-member]"));
+    const when = screen.querySelector<HTMLElement>("[data-when]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const at = (id: string) => scenes.findIndex((s) => s.id === id);
+    const [kaleidoscope, nnn, eee, assemble, eat] = [
+      "kaleidoscope",
+      "nnn",
+      "eee",
+      "assemble",
+      "eat",
+    ].map(at);
+
+    const memberState = (name: string, k: number, p: number) => {
+      const entered = FOUNDERS.includes(name) ? k > 1 || (k === 1 && p > 0.2) : k >= kaleidoscope;
+      if (!entered) return "off";
+      if (name === "Nomad" && nnn > 0 && k >= nnn && k < assemble) return "left";
+      if (name === "env1" && eee > 0 && k >= eee && k < eat && (k > eee || p > 0.5)) return "void";
+      if (name === "env1" && k === eat) return "back";
+      return "on";
+    };
+
+    const position = () => -film.getBoundingClientRect().top / screen.clientHeight;
+
+    const draw = () => {
+      const y = position();
+      const progress = scenes.map((s) => (y - s.start) / s.length);
+      let k = 0;
+      progress.forEach((p, i) => {
+        if (p >= 0) k = i;
+      });
+
+      scenes.forEach((s, i) => {
+        const el = els[i];
+        const p = progress[i];
+        const next = progress[i + 1];
+        const visible = (i === 0 || p >= 0) && (next === undefined || next < FADE);
+        el.style.visibility = visible ? "visible" : "hidden";
+        ticks[i].style.setProperty("--p", String(clamp(p)));
+        if (i === k) ticks[i].setAttribute("aria-current", "true");
+        else ticks[i].removeAttribute("aria-current");
+        if (!visible) return;
+
+        const def = i === 0 ? prologue : sceneFor(s.id);
+        el.style.opacity = i === 0 ? "1" : String(seg(p, 0, def.cut ? 0.02 : FADE));
+        def.update?.(el, reduced.matches ? def.rest : clamp(p));
+      });
+
+      if (when) when.textContent = scenes[k].date;
+      for (const el of members) {
+        el.dataset.state = memberState(el.dataset.member ?? "", k, progress[k]);
+      }
+    };
+
+    const jump = (i: number) => {
+      const s = scenes[i];
+      const top = film.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: top + (s.start + s.length * s.rest) * screen.clientHeight,
+        behavior: "instant",
+      });
+    };
+
+    let raf = 0;
+    const schedule = () => {
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          draw();
+        });
+      }
+    };
+    const onHash = () => {
+      const i = at(decodeURIComponent(window.location.hash.slice(1)));
+      if (i >= 0) jump(i);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const y = position();
+      const k = scenes.reduce((found, s, i) => (y >= s.start ? i : found), 0);
+      jump(Math.min(scenes.length - 1, Math.max(0, k + step)));
+    };
+    const onRail = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement).closest<HTMLElement>("[data-tick]");
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const i = ticks.indexOf(link);
+      window.history.replaceState(null, "", `#${scenes[i].id}`);
+      jump(i);
+    };
+
+    onHash();
+    draw();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("keydown", onKey);
+    screen.addEventListener("click", onRail);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("keydown", onKey);
+      screen.removeEventListener("click", onRail);
+    };
+  }, [scenes]);
+
+  return (
+    <div
+      ref={filmRef}
+      className={styles.film}
+      style={{ "--total": total + 1 } as React.CSSProperties}
+    >
+      <div ref={screenRef} className={styles.screen}>
+        <h1 className={styles.srOnly}>{title}</h1>
+
+        <div className={classNames(styles.bar, styles.barTop)}>
+          <Link href="/about#hanh-trinh" className={styles.back}>
+            <Image src="/images/logo/AresVN-logo.png" alt="" width={44} height={46} />
+            Về trang Thông tin
+          </Link>
+          <span className={styles.when} data-when />
+        </div>
+
+        <section className={styles.scene} data-scene="mo-dau">
+          {prologue.render({ item: items[0], cast })}
+        </section>
+
+        {items.map((item, i) => {
+          const def = sceneFor(item.id);
+          return (
+            <section
+              key={item.id}
+              className={styles.scene}
+              data-scene={item.id}
+              style={{ "--c": scenes[i + 1].color } as React.CSSProperties}
+            >
+              {def.render({ item, cast })}
+              {!def.ownCaption && (
+                <div
+                  className={classNames(styles.caption, item.id === "eat" && styles.captionDark)}
+                  data-part="caption"
+                >
+                  {!def.ownTitle && (
+                    <h2 className={item.kind === "phase" ? styles.phase : styles.event}>
+                      {item.title.replace(/^AresVN: /, "")}
+                    </h2>
+                  )}
+                  {item.text && <p>{item.text}</p>}
+                </div>
+              )}
+            </section>
+          );
+        })}
+
+        <nav className={styles.rail} aria-label="Chọn cảnh">
+          {scenes.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              data-tick
+              aria-label={s.name}
+              style={{ "--n": s.length, "--c": s.color } as React.CSSProperties}
+            >
+              <span>{s.name}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div className={classNames(styles.bar, styles.barBottom)}>
+          <ul className={styles.cast} aria-label="Thành viên">
+            {cast.map((m) => (
+              <li key={m.name} data-member={m.name} data-state="off">
+                {m.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}

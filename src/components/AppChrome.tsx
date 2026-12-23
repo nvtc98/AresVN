@@ -9,7 +9,7 @@ import { RouteGuard } from "@/components/RouteGuard";
 
 // Các route hiển thị "trần" - không background, dock hay footer.
 // Thêm route vào đây (vd: "/special") để ẩn chrome.
-const FULLSCREEN_ROUTES: string[] = [];
+const FULLSCREEN_ROUTES: string[] = ["/bien-nien-su"];
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";

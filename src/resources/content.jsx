@@ -199,11 +199,14 @@ const about = {
   ],
   // Nguồn: AresVN Wiki – Biên niên sử (aresvn.miraheze.org).
   // kind: "phase" = 4 giai đoạn chính (có ảnh), "event" = sự kiện tiêu biểu.
+  // id: cảnh tương ứng ở trang /bien-nien-su (cũng là link #id). Sự kiện mới không
+  // có cảnh riêng thì trang đó tự dùng cảnh chữ mặc định.
   timeline: [
     {
       kind: "phase",
       date: "21.02.2019 · 10:13",
       era: "Giai đoạn I",
+      id: "genesis",
       title: "AresVN: Genesis",
       img: "/images/timeline/genesis.webp",
       text: "Vào đúng 10 giờ 13 phút — 21/02/2019, h1enle đọc lên cái tên ấy: AresVN. Khoảng cách không còn tồn tại, chúng tôi đang đứng cạnh nhau: h1enle - Hyle - Breezee - env1 - D O R M. Màn đêm bị xé toạc. AresVN chính thức được khai sinh từ hư vô.",
@@ -212,6 +215,7 @@ const about = {
       kind: "phase",
       date: "Sau Genesis",
       era: "Giai đoạn II",
+      id: "kaleidoscope",
       title: "AresVN: Kaleidoscope",
       img: "/images/timeline/kaleidoscope.webp",
       text: "Thời kỳ chinh phạt VALORANT, mở rộng văn hóa và thành viên, chia core team – sub team, có thêm người giám hộ mới của Discord. Rạp xiếc lan sang mọi chiến trường từ PvP đến PvE.",
@@ -220,6 +224,7 @@ const about = {
       kind: "phase",
       date: "Thời kỳ đen tối",
       era: "Giai đoạn III",
+      id: "civil-war",
       title: "AresVN: Civil War",
       img: "/images/timeline/civil-war.webp",
       text: "Thời kỳ đen tối nhất của AresVN.",
@@ -227,18 +232,21 @@ const about = {
     {
       kind: "event",
       date: "07.2025 – 02.09.2025",
+      id: "emblem-lost",
       title: "Operation: Emblem Lost",
       text: "Avatar của cả đội bị tráo đổi trên Steam, YouTube, Discord và Messenger mà không ai buồn để tâm. Cả team hội quân offline tại Dino Gaming ngày 02/09/2025 — ngay sau buổi chơi, mọi thay đổi biến mất. AresVN khôi phục nền văn minh.",
     },
     {
       kind: "event",
       date: "11.2025",
+      id: "nnn",
       title: "NNN — Nomad Now Nomore",
       text: "Tưởng nhớ khoảnh khắc Nomad chính thức rời AresVN lúc 21h51 ngày 28/10/2025.",
     },
     {
       kind: "event",
       date: "60 ngày → 01.2026",
+      id: "eee",
       title: "EEE — env1 Ever Ended",
       text: "Đếm ngược tới lúc env1 biến mất hoàn toàn: bản thể Gab đối mặt với Time Rift đang thu hẹp và nuốt chửng. 14 ngày cuối, env1 không còn nhận thức được thời gian.",
     },
@@ -246,6 +254,7 @@ const about = {
       kind: "phase",
       date: "27.02.2026 – nay",
       era: "Giai đoạn IV",
+      id: "assemble",
       title: "AresVN: Assemble",
       img: "/images/timeline/assemble.webp",
       text: "Mỗi người một lối đi, bận rộn với cuộc sống riêng, nhưng chỉ cần một lệnh hiệu triệu, tất cả lại hội quân dưới một mái nhà — khí thế vẹn nguyên, ăn ý đến kỳ lạ. Kỷ nguyên Assemble vẫn đang tiếp diễn.",
@@ -253,34 +262,47 @@ const about = {
     {
       kind: "event",
       date: "Sau EEE",
+      id: "ee",
       title: "EE — Time Rift khép lại",
       text: "Time Rift khép lại hoàn toàn, mọi dấu vết của env1 biến mất. Giữa vùng tối hư vô, mọi người thấp thoáng thấy một ánh nhìn bí ẩn — ngọn hải đăng thôi thúc cả team đòi lại env1.",
     },
     {
       kind: "event",
       date: "Sau 01.2026",
+      id: "ttt",
       title: "TTT — Team Tuyệt Thực",
       text: 'Hyle từ chối chơi để chờ env1, rồi cả team cùng tuyệt thực. Số người hoạt động giảm mạnh tới mức D O R M phải "book chơi trước từ sáng sớm".',
     },
     {
       kind: "event",
       date: "27.02.2026",
+      id: "eat",
       title: "EAT — env1 Above Time",
       text: 'env1 tái xuất với bản thể Gab và tuyên bố: "EAT!". Lịch sử bước vào kỷ nguyên mới.',
     },
     {
       kind: "event",
       date: "17.10.2026",
+      id: "ao-choang",
       title: "Khoác lại áo choàng AresVN",
       text: "",
     },
     {
       kind: "event",
       date: "18.12.2026",
+      id: "dormsday",
       title: "AresVN: DORM'sday",
-      text: "Sắp diễn ra.....?",
+      img: "/images/timeline/dormsday.webp",
+      text: "Cả team mở cuộc điều tra những hành tung bí ẩn của D O R M: luôn AFK round 1, chơi round 2 như round 1, và còn nhiều hơn thế nữa...",
     },
   ],
+};
+
+const chronicle = {
+  path: "/bien-nien-su",
+  label: "Biên niên sử",
+  title: "Biên niên sử – AresVN",
+  description: "Hành trình AresVN từ Genesis đến nay, kể như một thước phim",
 };
 
 const blog = {
@@ -510,6 +532,7 @@ export {
   newsletter,
   home,
   about,
+  chronicle,
   blog,
   work,
   members,

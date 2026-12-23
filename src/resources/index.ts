@@ -4,6 +4,7 @@ export {
   newsletter,
   home,
   about,
+  chronicle,
   blog,
   work,
   members,

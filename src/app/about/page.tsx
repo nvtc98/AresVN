@@ -9,6 +9,7 @@ import { Acrostic } from "@/components/about/Acrostic";
 import { Timeline } from "@/components/about/Timeline";
 import { GamesGrid } from "@/components/about/GamesGrid";
 import { Disband } from "@/components/about/Disband";
+import { ScrollToHash } from "@/components/ScrollToHash";
 import styles from "@/components/about/AboutPage.module.scss";
 
 export async function generateMetadata() {
@@ -34,6 +35,7 @@ export default function About() {
 
   return (
     <div className={styles.page} data-snap-root>
+      <ScrollToHash />
       <Schema
         as="webPage"
         baseURL={baseURL}

@@ -6,6 +6,7 @@ const baseURL = "https://demo.magic-portfolio.com";
 const routes = {
   "/": true,
   "/about": true,
+  "/bien-nien-su": true,
   "/members": true,
   "/work": false,
   "/blog": false,

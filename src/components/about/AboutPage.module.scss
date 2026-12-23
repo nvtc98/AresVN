@@ -471,6 +471,14 @@
   cursor: default;
 }
 
+.evImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 10px;
+  border-radius: 6px;
+}
+
 .evDate {
   display: block;
   font-family: var(--font-code), monospace;
@@ -493,6 +501,34 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--neutral-on-background-medium);
+}
+
+/* nút sang trang phim, viền lấy đúng 4 màu giai đoạn của trục phía trên */
+.tlMore {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  margin: 28px auto 0;
+  padding: 14px 28px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--page-background), var(--page-background)) padding-box,
+    linear-gradient(90deg, #38bdf8, #a78bfa, #f43f5e, #f59e0b) border-box;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--neutral-on-background-strong);
+  text-decoration: none;
+  transition: box-shadow 0.25s ease;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      -14px 0 30px -12px #38bdf8,
+      14px 0 30px -12px #f59e0b;
+  }
 }
 
 /* nhỏ hơn 4 cột: cuộn ngang, vẫn thấy lần lượt từng giai đoạn */
