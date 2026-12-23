@@ -41,7 +41,7 @@ export function Film({ title, items, cast }: FilmProps) {
       return scene;
     };
     const list = [
-      add("mo-dau", "Mở đầu", items[0]?.date ?? "", prologue.length, prologue.rest, PHASE_COLORS[0]),
+      add("intro", "Mở đầu", items[0]?.date ?? "", prologue.length, prologue.rest, PHASE_COLORS[0]),
     ];
     for (const item of items) {
       if (item.kind === "phase") phase++;
@@ -50,7 +50,7 @@ export function Film({ title, items, cast }: FilmProps) {
       list.push(add(item.id, item.title, item.date, def.length, def.rest, color));
     }
     const last = list[list.length - 1];
-    list.push(add("tiep-dien", "Vẫn đang tiếp diễn", "Hôm nay", epilogue.length, epilogue.rest, last.color));
+    list.push(add("ongoing", "Vẫn đang tiếp diễn", "Hôm nay", epilogue.length, epilogue.rest, last.color));
     return list;
   }, [items]);
 
@@ -206,7 +206,7 @@ export function Film({ title, items, cast }: FilmProps) {
           <span className={styles.when} data-when />
         </div>
 
-        <section className={styles.scene} data-scene="mo-dau">
+        <section className={styles.scene} data-scene="intro">
           {prologue.render({ item: items[0], cast })}
         </section>
 
@@ -237,7 +237,7 @@ export function Film({ title, items, cast }: FilmProps) {
           );
         })}
 
-        <section className={styles.scene} data-scene="tiep-dien">
+        <section className={styles.scene} data-scene="ongoing">
           {epilogue.render({ item: items[0], cast })}
         </section>
 

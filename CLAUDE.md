@@ -1,6 +1,7 @@
-# AresVN
+# CLAUDE.md
 
-## Git conventions
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-- Do not add any `Co-Authored-By` trailer (or any "Generated with Claude"
-  line) to commits or PR descriptions. Commits are attributed to the user only.
+All rules, commands and architecture notes are shared with other AI tools and live in `AGENTS.md`. Edit that file, not this one.
+
+@AGENTS.md

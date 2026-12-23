@@ -6,7 +6,7 @@ const baseURL = "https://aresvn.vercel.app";
 const routes = {
   "/": true,
   "/about": true,
-  "/bien-nien-su": true,
+  "/chronicle": true,
   "/members": true,
   "/work": false,
   "/blog": false,

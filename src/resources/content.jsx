@@ -199,7 +199,7 @@ const about = {
   ],
   // Nguồn: AresVN Wiki – Biên niên sử (aresvn.miraheze.org).
   // kind: "phase" = 4 giai đoạn chính (có ảnh), "event" = sự kiện tiêu biểu.
-  // id: cảnh tương ứng ở trang /bien-nien-su (cũng là link #id). Sự kiện mới không
+  // id: cảnh tương ứng ở trang /chronicle (cũng là link #id). Sự kiện mới không
   // có cảnh riêng thì trang đó tự dùng cảnh chữ mặc định.
   timeline: [
     {
@@ -283,7 +283,7 @@ const about = {
     {
       kind: "event",
       date: "17.10.2026",
-      id: "ao-choang",
+      id: "cloak",
       title: "Khoác lại áo choàng AresVN",
       text: "",
     },
@@ -299,7 +299,7 @@ const about = {
 };
 
 const chronicle = {
-  path: "/bien-nien-su",
+  path: "/chronicle",
   label: "Biên niên sử",
   title: "Biên niên sử – AresVN",
   description: "Hành trình AresVN từ Genesis đến nay, kể như một thước phim",

@@ -15,6 +15,10 @@ const nextConfig = {
   sassOptions: {
     silenceDeprecations: ["legacy-js-api"],
   },
+  // Link cu da chia se: URL trang phai la tieng Anh (xem AGENTS.md)
+  async redirects() {
+    return [{ source: "/bien-nien-su", destination: "/chronicle", permanent: true }];
+  },
   // Trang vote tinh (public/vote.html) dung link ngan khong co .html:
   // /vote, /vote/<dot>, /vote/<dot>/results ; trang quan ly: /vote/admin
   async rewrites() {

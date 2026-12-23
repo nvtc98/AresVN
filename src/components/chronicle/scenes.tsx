@@ -387,7 +387,7 @@ const SCENES: Record<string, SceneDef> = {
     },
   },
 
-  "ao-choang": {
+  cloak: {
     day: "2026-10-17",
     length: 1.8,
     rest: 0.8,
