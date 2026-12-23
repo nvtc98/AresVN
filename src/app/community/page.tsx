@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { Community } from "@/components/community/Community";
 import { feedProps, siteUrl } from "@/lib/community/page";
+import { ogImage } from "@/lib/shareMeta";
 import { community } from "@/resources";
 
 export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
-  const images = [`/api/og/generate?title=${encodeURIComponent(community.label)}`];
+  const images = [ogImage(community.title)];
   return {
     metadataBase: new URL(siteUrl()),
     title: community.title,
     description: community.description,
     alternates: { canonical: community.path },
     openGraph: { title: community.title, description: community.description, url: community.path, images },
+    twitter: { card: "summary_large_image", title: community.title, description: community.description, images },
   };
 }
 

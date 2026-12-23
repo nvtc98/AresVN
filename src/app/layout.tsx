@@ -3,20 +3,24 @@ import "@once-ui-system/core/css/tokens.css";
 import "@/resources/custom.css";
 
 import classNames from "classnames";
+import type { Viewport } from "next";
 
-import { Column, Flex, Meta } from "@once-ui-system/core";
+import { Column, Flex } from "@once-ui-system/core";
+import { shareMeta } from "@/lib/shareMeta";
 import { Providers } from "@/components";
 import { AppChrome } from "@/components/AppChrome";
 import { baseURL, fonts, style, dataStyle, home } from "@/resources";
 
+export const viewport: Viewport = { themeColor: "#000000" };
+
 export async function generateMetadata() {
-  return Meta.generate({
+  const meta = shareMeta({
     title: home.title,
     description: home.description,
     baseURL: baseURL,
     path: home.path,
-    image: home.image,
   });
+  return { ...meta, appleWebApp: { capable: true, title: "AresVN", statusBarStyle: "black" as const } };
 }
 
 export default async function RootLayout({
@@ -38,6 +42,7 @@ export default async function RootLayout({
       )}
     >
       <head>
+        <script src="/pwa.js" defer />
         <script
           id="theme-init"
           dangerouslySetInnerHTML={{

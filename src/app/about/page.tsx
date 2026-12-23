@@ -1,5 +1,6 @@
 import React from "react";
-import { Button, Meta, Schema, Text } from "@once-ui-system/core";
+import { Button, Schema, Text } from "@once-ui-system/core";
+import { shareMeta } from "@/lib/shareMeta";
 import { baseURL, about, person, social, relationships } from "@/resources";
 import { getActivePlayers } from "@/data/players";
 import { PageHero, SectionTitle } from "@/components/fx/PageHero";
@@ -13,11 +14,10 @@ import { ScrollToHash } from "@/components/ScrollToHash";
 import styles from "@/components/about/AboutPage.module.scss";
 
 export async function generateMetadata() {
-  return Meta.generate({
+  return shareMeta({
     title: about.title,
     description: about.description,
     baseURL: baseURL,
-    image: `/api/og/generate?title=${encodeURIComponent(about.title)}`,
     path: about.path,
   });
 }

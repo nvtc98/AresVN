@@ -42,7 +42,7 @@ const social = [
 
 const home = {
   path: "/",
-  image: "/images/og/home.jpg",
+  image: "/api/og/generate?title=AresVN",
   label: "Trang chủ",
   title: "AresVN",
   description: "AresVN - Đội thể thao điện tử Việt Nam",

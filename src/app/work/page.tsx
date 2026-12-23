@@ -1,13 +1,13 @@
-import { Column, Meta, Schema } from "@once-ui-system/core";
+import { Column, Schema } from "@once-ui-system/core";
+import { shareMeta } from "@/lib/shareMeta";
 import { baseURL, about, person, work } from "@/resources";
 import { Projects } from "@/components/work/Projects";
 
 export async function generateMetadata() {
-  return Meta.generate({
+  return shareMeta({
     title: work.title,
     description: work.description,
     baseURL: baseURL,
-    image: `/api/og/generate?title=${encodeURIComponent(work.title)}`,
     path: work.path,
   });
 }

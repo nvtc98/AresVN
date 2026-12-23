@@ -1,118 +1,74 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
-import { baseURL, person } from "@/resources";
+import { home, person } from "@/resources";
+import { OG_SIZE } from "@/lib/shareMeta";
 
 export const runtime = "nodejs";
 
-export async function GET(request: Request) {
-  let url = new URL(request.url);
-  let title = url.searchParams.get("title") || "Portfolio";
-
-  async function loadGoogleFont(font: string) {
-    const url = `https://fonts.googleapis.com/css2?family=${font}`
-    const css = await (await fetch(url)).text()
-    const resource = css.match(/src: url\((.+)\) format\('(opentype|truetype)'\)/)
-
-    if (resource) {
-      const response = await fetch(resource[1])
-      if (response.status == 200) {
-        return await response.arrayBuffer()
-      }
-    }
-
-    throw new Error('failed to load font data')
+/** Montserrat chỉ gồm các chữ cần vẽ. Lỗi mạng thì trả null: ảnh vẫn ra, chỉ khác font. */
+async function loadFont(text: string) {
+  try {
+    const signal = AbortSignal.timeout(3000);
+    const css = await (
+      await fetch(
+        `https://fonts.googleapis.com/css2?family=Montserrat:wght@700&text=${encodeURIComponent(text)}`,
+        { signal },
+      )
+    ).text();
+    const src = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1];
+    if (!src) return null;
+    const res = await fetch(src, { signal });
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch {
+    return null;
   }
+}
+
+/** Ảnh xem trước khi chia sẻ link (Facebook, Discord...). */
+export async function GET(request: Request) {
+  const raw = new URL(request.url).searchParams.get("title") ?? "";
+  // Tên đội đã có ở dòng dưới nên bỏ đuôi "– AresVN"
+  const title = raw.replace(/\s*–\s*AresVN$/, "").trim().slice(0, 80) || person.name;
+  const tagline = title === person.name ? home.description.replace(/^AresVN - /, "") : person.name;
+
+  const [background, font] = await Promise.all([
+    readFile(path.join(process.cwd(), "public/images/og/background.jpg")),
+    loadFont(title + tagline),
+  ]);
 
   return new ImageResponse(
-    <div
-      style={{
-        display: "flex",
-        width: "100%",
-        height: "100%",
-        padding: "6rem",
-        background: "#151515",
-      }}
-    >
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#000" }}>
+      <img
+        src={`data:image/jpeg;base64,${background.toString("base64")}`}
+        width={OG_SIZE.width}
+        height={OG_SIZE.height}
+        style={{ position: "absolute", top: 0, left: 0 }}
+      />
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          gap: "4rem",
-          fontStyle: "normal",
+          width: 660,
+          height: "100%",
+          paddingLeft: 72,
           color: "white",
         }}
       >
-        <span
-          style={{
-            padding: "1rem",
-            fontSize: "6rem",
-            lineHeight: "8rem",
-            letterSpacing: "-0.05em",
-            whiteSpace: "wrap",
-            textWrap: "balance",
-            overflow: "hidden"
-          }}
-        >
+        <div style={{ display: "flex", fontSize: title.length > 30 ? 48 : 80, lineHeight: 1.25 }}>
           {title}
-        </span>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5rem",
-          }}
-        >
-          <img
-            src={baseURL + person.avatar}
-            style={{
-              width: "12rem",
-              height: "12rem",
-              objectFit: "cover",
-              borderRadius: "100%",
-            }}
-          />
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.75rem",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "4.5rem",
-                lineHeight: "4.5rem",
-                whiteSpace: "pre-wrap",
-                textWrap: "balance",
-              }}
-            >
-              {person.name}
-            </span>
-            <span
-              style={{
-                fontSize: "2.5rem",
-                lineHeight: "2.5rem",
-                whiteSpace: "pre-wrap",
-                textWrap: "balance",
-                opacity: "0.6",
-              }}
-            >
-              {person.role}
-            </span>
-          </div>
+        </div>
+        <div style={{ display: "flex", marginTop: 24, fontSize: 32, color: "#7fd4ff" }}>
+          {tagline}
         </div>
       </div>
     </div>,
     {
-      width: 1280,
-      height: 720,
-      fonts: [
-        {
-          name: "Geist",
-          data: await loadGoogleFont('Geist:wght@400'),
-          style: "normal",
-        },
-      ],
+      ...OG_SIZE,
+      ...(font
+        ? { fonts: [{ name: "Montserrat", data: font, weight: 700 as const, style: "normal" as const }] }
+        : { headers: { "cache-control": "public, max-age=60" } }),
     },
   );
 }

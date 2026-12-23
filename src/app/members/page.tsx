@@ -1,15 +1,15 @@
-import { Column, Meta, Schema } from "@once-ui-system/core";
+import { Column, Schema } from "@once-ui-system/core";
+import { shareMeta } from "@/lib/shareMeta";
 import { baseURL, members, person } from "@/resources";
 import { getActivePlayers } from "@/data/players";
 import { PageHero } from "@/components/fx/PageHero";
 import { Roster } from "@/components/members/Roster";
 
 export async function generateMetadata() {
-  return Meta.generate({
+  return shareMeta({
     title: members.title,
     description: members.description,
     baseURL: baseURL,
-    image: `/api/og/generate?title=${encodeURIComponent(members.title)}`,
     path: members.path,
   });
 }

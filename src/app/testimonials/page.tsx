@@ -1,4 +1,5 @@
-import { Button, Column, Meta, Schema, Text } from "@once-ui-system/core";
+import { Button, Column, Schema, Text } from "@once-ui-system/core";
+import { shareMeta } from "@/lib/shareMeta";
 import {
   baseURL,
   testimonialsPage,
@@ -16,11 +17,10 @@ import { JumpscareOverlay } from "@/components/testimonials/Jumpscare";
 import styles from "@/components/testimonials/Testimonials.module.scss";
 
 export async function generateMetadata() {
-  return Meta.generate({
+  return shareMeta({
     title: testimonialsPage.title,
     description: testimonialsPage.description,
     baseURL: baseURL,
-    image: `/api/og/generate?title=${encodeURIComponent(testimonialsPage.title)}`,
     path: testimonialsPage.path,
   });
 }

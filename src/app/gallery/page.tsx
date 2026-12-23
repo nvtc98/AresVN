@@ -1,14 +1,14 @@
-import { Column, Meta, Schema } from "@once-ui-system/core";
+import { Column, Schema } from "@once-ui-system/core";
+import { shareMeta } from "@/lib/shareMeta";
 import { baseURL, gallery, person } from "@/resources";
 import { PageHero } from "@/components/fx/PageHero";
 import { BentoGallery } from "@/components/gallery/BentoGallery";
 
 export async function generateMetadata() {
-  return Meta.generate({
+  return shareMeta({
     title: gallery.title,
     description: gallery.description,
     baseURL: baseURL,
-    image: `/api/og/generate?title=${encodeURIComponent(gallery.title)}`,
     path: gallery.path,
   });
 }
