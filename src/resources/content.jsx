@@ -213,7 +213,7 @@ const about = {
     },
     {
       kind: "phase",
-      date: "Sau Genesis",
+      date: "Cuối 2020",
       era: "Giai đoạn II",
       id: "kaleidoscope",
       title: "AresVN: Kaleidoscope",
@@ -222,7 +222,7 @@ const about = {
     },
     {
       kind: "phase",
-      date: "Thời kỳ đen tối",
+      date: "06.2021",
       era: "Giai đoạn III",
       id: "civil-war",
       title: "AresVN: Civil War",

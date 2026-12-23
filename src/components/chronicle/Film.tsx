@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import classNames from "classnames";
 import { PHASE_COLORS, type TimelineItem } from "@/components/about/Timeline";
 import { FOUNDERS, type CastMember, clamp, epilogue, prologue, sceneFor, seg } from "./scenes";
@@ -13,6 +11,15 @@ interface FilmProps {
   items: TimelineItem[];
   cast: CastMember[];
 }
+
+/** Phần đầu của mỗi cảnh mà bộ đếm ngày chạy từ mốc trước tới mốc này. */
+const TRAVEL = 0.45;
+
+const showDay = (ms: number) => {
+  const d = new Date(ms);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(d.getUTCDate())}.${two(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+};
 
 /** Phần đầu của mỗi cảnh dùng để hiện chồng lên cảnh trước. */
 const FADE = 0.14;
@@ -58,6 +65,12 @@ export function Film({ title, items, cast }: FilmProps) {
     const ticks = Array.from(screen.querySelectorAll<HTMLElement>("[data-tick]"));
     const members = Array.from(screen.querySelectorAll<HTMLElement>("[data-member]"));
     const when = screen.querySelector<HTMLElement>("[data-when]");
+    // Mốc của từng cảnh; cảnh không rõ ngày giữ mốc của cảnh trước nên bộ đếm đứng yên.
+    let day = Date.parse(sceneFor(items[0]?.id ?? "").day ?? "2019-02-21");
+    const days = scenes.map((s, i) => {
+      day = i === scenes.length - 1 ? Date.now() : Date.parse(sceneFor(s.id).day ?? "") || day;
+      return day;
+    });
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const at = (id: string) => scenes.findIndex((s) => s.id === id);
     const [kaleidoscope, nnn, eee, eat] = [
@@ -102,7 +115,16 @@ export function Film({ title, items, cast }: FilmProps) {
         def.update?.(el, reduced.matches ? def.rest : clamp(p));
       });
 
-      if (when) when.textContent = scenes[k].date;
+      if (when) {
+        const t = clamp(progress[k] / TRAVEL);
+        const from = days[Math.max(0, k - 1)];
+        const running = t < 1 && from !== days[k] && !reduced.matches;
+        when.textContent = running
+          ? showDay(from + (days[k] - from) * (1 - (1 - t) ** 3))
+          : scenes[k].date;
+        when.dataset.running = String(running);
+        when.style.setProperty("--c", scenes[k].color);
+      }
       for (const el of members) {
         el.dataset.state = memberState(el.dataset.member ?? "", k, progress[k]);
       }
@@ -132,6 +154,7 @@ export function Film({ title, items, cast }: FilmProps) {
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector("dialog[open]")) return; // mũi tên đang dùng cho vòng chọn
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
@@ -168,7 +191,7 @@ export function Film({ title, items, cast }: FilmProps) {
       window.removeEventListener("keydown", onKey);
       screen.removeEventListener("click", onRail);
     };
-  }, [scenes]);
+  }, [scenes, items]);
 
   return (
     <div
@@ -180,10 +203,6 @@ export function Film({ title, items, cast }: FilmProps) {
         <h1 className={styles.srOnly}>{title}</h1>
 
         <div className={classNames(styles.bar, styles.barTop)}>
-          <Link href="/about#hanh-trinh" className={styles.back}>
-            <Image src="/images/logo/AresVN-logo.png" alt="" width={44} height={46} />
-            Về trang Thông tin
-          </Link>
           <span className={styles.when} data-when />
         </div>
 

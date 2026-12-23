@@ -22,6 +22,8 @@ interface SceneDef {
   length: number;
   /** Điểm dừng đẹp nhất của cảnh: dùng khi nhảy tới cảnh và khi giảm chuyển động. */
   rest: number;
+  /** Ngày để bộ đếm chạy tới khi vào cảnh. Mốc không rõ ngày thì bỏ trống. */
+  day?: string;
   /** Cảnh vào bằng cắt thẳng thay vì mờ dần. */
   cut?: boolean;
   /** Cảnh tự hiện tiêu đề, không dùng phụ đề chung. */
@@ -63,7 +65,7 @@ export const prologue: SceneDef = {
         10:13
       </div>
       <p className={styles.hint} data-part="hint">
-        Cuộn để chiếu phim
+        Cuộn để bắt đầu
       </p>
       {FOUNDERS.map((name) => (
         <span key={name} className={styles.founder} data-part="founder">
@@ -173,6 +175,7 @@ const TEAR_BACK = "0 50%, 14% 57%, 30% 46%, 47% 53%, 63% 41%, 78% 47%, 100% 40%"
 
 const SCENES: Record<string, SceneDef> = {
   genesis: {
+    day: "2019-02-21",
     length: 2.4,
     rest: 0.85,
     cut: true,
@@ -206,6 +209,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   kaleidoscope: {
+    day: "2020-12-01",
     length: 2.2,
     rest: 0.6,
     render: ({ item }) => <canvas className={styles.canvas} data-src={item.img} />,
@@ -213,6 +217,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   "civil-war": {
+    day: "2021-06-01",
     length: 2,
     rest: 0.75,
     ownTitle: true,
@@ -238,6 +243,7 @@ const SCENES: Record<string, SceneDef> = {
 
   // Avatar bị tráo sang người khác rồi trở lại như cũ.
   "emblem-lost": {
+    day: "2025-07-01",
     length: 2,
     rest: 0.6,
     render: ({ cast }) => (
@@ -267,6 +273,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   nnn: {
+    day: "2025-11-01",
     length: 1.6,
     rest: 0.6,
     render: () => (
@@ -280,6 +287,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   eee: {
+    day: "2026-01-01",
     length: 2.8,
     rest: 0.5,
     render: () => (
@@ -304,6 +312,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   assemble: {
+    day: "2026-02-27",
     length: 2,
     rest: 0.6,
     render: ({ item }) => <Still item={item} />,
@@ -364,6 +373,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   eat: {
+    day: "2026-02-27",
     length: 1.8,
     rest: 0.6,
     cut: true,
@@ -378,6 +388,7 @@ const SCENES: Record<string, SceneDef> = {
   },
 
   "ao-choang": {
+    day: "2026-10-17",
     length: 1.8,
     rest: 0.8,
     render: () => (
@@ -397,6 +408,7 @@ const SCENES: Record<string, SceneDef> = {
   // Hồ sơ điều tra: lùi dần từ gương mặt dưới mũ trùm ra toàn banner, rồi mô tả
   // bị bôi đen lộ ra từng từ. Cuối cảnh chữ rút đi, trả lại banner nguyên vẹn.
   dormsday: {
+    day: "2026-12-18",
     length: 3,
     rest: 0.8,
     cut: true,

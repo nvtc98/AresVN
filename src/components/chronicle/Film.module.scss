@@ -54,8 +54,7 @@
 
 .barTop {
   top: 0;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-end;
 }
 
 .barBottom {
@@ -63,29 +62,21 @@
   justify-content: center;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 500;
-  color: #cbd5e1;
-  text-decoration: none;
-
-  img {
-    width: auto;
-    height: 5svh;
-  }
-
-  &:hover {
-    color: #fff;
-  }
-}
-
+/* Ngày chạy theo lúc cuộn, tới mốc thì dừng và chuyển sang trắng. */
 .when {
-  font-size: 15px;
-  font-weight: 500;
-  text-align: right;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(21px, 2.9vw, 42px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 0.4s ease;
+
+  &[data-running="true"] {
+    color: var(--c);
+    transition: none;
+  }
 }
 
 .cast {
