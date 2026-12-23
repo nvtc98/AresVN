@@ -334,14 +334,15 @@ const SCENES: Record<string, SceneDef> = {
     },
   },
 
-  // Cả đội tắt dần, Hyle trước tiên, chỉ còn D O R M.
+  // Cả đội tắt dần, Hyle trước tiên, chỉ còn D O R M. Lúc này env1 đã biến mất
+  // và Nomad đã rời team nên cả hai không có mặt.
   ttt: {
     length: 2.2,
     rest: 0.75,
     render: ({ cast }) => (
       <div className={styles.fasting} aria-hidden>
         {cast
-          .filter((m) => m.name !== "env1")
+          .filter((m) => m.name !== "env1" && m.name !== "Nomad")
           .map((m) => (
             <span key={m.name} data-part="faster" data-name={m.name}>
               {m.name}

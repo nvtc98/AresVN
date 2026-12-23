@@ -60,18 +60,17 @@ export function Film({ title, items, cast }: FilmProps) {
     const when = screen.querySelector<HTMLElement>("[data-when]");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const at = (id: string) => scenes.findIndex((s) => s.id === id);
-    const [kaleidoscope, nnn, eee, assemble, eat] = [
+    const [kaleidoscope, nnn, eee, eat] = [
       "kaleidoscope",
       "nnn",
       "eee",
-      "assemble",
       "eat",
     ].map(at);
 
     const memberState = (name: string, k: number, p: number) => {
       const entered = FOUNDERS.includes(name) ? k > 1 || (k === 1 && p > 0.2) : k >= kaleidoscope;
       if (!entered) return "off";
-      if (name === "Nomad" && nnn > 0 && k >= nnn && k < assemble) return "left";
+      if (name === "Nomad" && nnn > 0 && k >= nnn && k < eat) return "left";
       if (name === "env1" && eee > 0 && k >= eee && k < eat && (k > eee || p > 0.5)) return "void";
       if (name === "env1" && k === eat) return "back";
       return "on";
@@ -149,6 +148,9 @@ export function Film({ title, items, cast }: FilmProps) {
       jump(i);
     };
 
+    // Vào trang từ link thì Next giữ vị trí cuộn của trang trước: không có #cảnh
+    // thì luôn chiếu từ đầu.
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
     onHash();
     draw();
     const clock = setInterval(schedule, 5000); // đồng hồ cảnh kết vẫn chạy khi không cuộn
