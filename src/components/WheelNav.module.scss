@@ -278,13 +278,13 @@ a.start {
   }
 }
 
-/* Trang đang xem hiện mờ phía sau, nhuộm màu theo mục đang chọn. */
+/* Trang đang xem tối đi phía sau, nhuộm màu theo mục đang chọn.
+   Không dùng backdrop-filter: blur toàn màn hình làm hiệu ứng bung bị giật trên Chrome. */
 .backdrop {
   position: absolute;
   inset: 0;
   background-color: #14161c;
   opacity: 0;
-  backdrop-filter: blur(3px);
   transition:
     opacity 0.25s ease,
     background-color 0.35s ease;
@@ -293,7 +293,7 @@ a.start {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.42) 85%);
+    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.62) 85%);
   }
 }
 
