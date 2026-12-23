@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Db } from "./db";
 import { CommunityError } from "./errors";
 import { cleanName, ipActor, signIn } from "./session";
-import { LIMITS, PLAYERS, squash } from "./types";
+import { LIMITS } from "./types";
 
 /** Đặt COMMUNITY_GUESTS=off để ngừng nhận khách khi bị phá. */
 export const guestsAllowed = () => process.env.COMMUNITY_GUESTS !== "off";
@@ -15,8 +15,6 @@ export async function signInGuest(db: Db, rawName: unknown, ip: string): Promise
   if (!/[\p{L}\p{N}]/u.test(name)) throw new CommunityError(400, "Nhập tên của bạn đã.");
   if (name.length > LIMITS.guestNameChars)
     throw new CommunityError(400, `Tên dài quá ${LIMITS.guestNameChars} ký tự.`);
-  if (PLAYERS.some((p) => squash(p) === squash(name)))
-    throw new CommunityError(400, "Tên này là của thành viên đội. Chọn tên khác nhé.");
   const actor = ipActor(ip);
   const [, , ok] = await db.tx([
     [`select pg_advisory_xact_lock(hashtextextended($1, 0))`, [`guest:${actor}`]],

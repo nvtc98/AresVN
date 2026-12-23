@@ -233,9 +233,13 @@ describe("khách", () => {
     expect((await say(g, "", imgs(1))).state).toBe("pending");
   });
 
-  it("từ chối tên trống, quá dài, và tên thành viên", async () => {
-    for (const bad of ["", "   ", "...", null, "a".repeat(25), "H1ENLE", "d o r m", "DORM", "\u200bHyle"])
+  it("từ chối tên trống và quá dài", async () => {
+    for (const bad of ["", "   ", "...", null, "a".repeat(25)])
       await expect(signInGuest(db, bad, "1.1.1.1")).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("khách được dùng tên thành viên nhưng không được quyền thành viên", async () => {
+    expect(await user("h1enle")).toMatchObject({ name: "h1enle", player: null });
   });
 
   it("đổi tên khách không lách được giới hạn, xóa bài cũng không; mạng khác thì không bị ảnh hưởng", async () => {
