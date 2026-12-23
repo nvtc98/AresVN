@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import classNames from "classnames";
 import { PHASE_COLORS, type TimelineItem } from "@/components/about/Timeline";
-import { FOUNDERS, type CastMember, clamp, prologue, sceneFor, seg } from "./scenes";
+import { FOUNDERS, type CastMember, clamp, epilogue, prologue, sceneFor, seg } from "./scenes";
 import styles from "./Film.module.scss";
 
 interface FilmProps {
@@ -42,6 +42,8 @@ export function Film({ title, items, cast }: FilmProps) {
       const color = PHASE_COLORS[Math.max(0, phase) % PHASE_COLORS.length];
       list.push(add(item.id, item.title, item.date, def.length, def.rest, color));
     }
+    const last = list[list.length - 1];
+    list.push(add("tiep-dien", "Vẫn đang tiếp diễn", "Hôm nay", epilogue.length, epilogue.rest, last.color));
     return list;
   }, [items]);
 
@@ -96,7 +98,7 @@ export function Film({ title, items, cast }: FilmProps) {
         else ticks[i].removeAttribute("aria-current");
         if (!visible) return;
 
-        const def = i === 0 ? prologue : sceneFor(s.id);
+        const def = i === 0 ? prologue : i === scenes.length - 1 ? epilogue : sceneFor(s.id);
         el.style.opacity = i === 0 ? "1" : String(seg(p, 0, def.cut ? 0.02 : FADE));
         def.update?.(el, reduced.matches ? def.rest : clamp(p));
       });
@@ -149,12 +151,14 @@ export function Film({ title, items, cast }: FilmProps) {
 
     onHash();
     draw();
+    const clock = setInterval(schedule, 5000); // đồng hồ cảnh kết vẫn chạy khi không cuộn
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("hashchange", onHash);
     window.addEventListener("keydown", onKey);
     screen.addEventListener("click", onRail);
     return () => {
+      clearInterval(clock);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
@@ -211,6 +215,10 @@ export function Film({ title, items, cast }: FilmProps) {
             </section>
           );
         })}
+
+        <section className={styles.scene} data-scene="tiep-dien">
+          {epilogue.render({ item: items[0], cast })}
+        </section>
 
         <nav className={styles.rail} aria-label="Chọn cảnh">
           {scenes.map((s) => (

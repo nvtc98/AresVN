@@ -86,6 +86,38 @@ export const prologue: SceneDef = {
   },
 };
 
+/* ---------- kết: đồng hồ 10:13 chạy tới giờ thật của người xem ---------- */
+
+const GENESIS_MINUTE = 10 * 60 + 13;
+const DAY = 24 * 60;
+
+export const epilogue: SceneDef = {
+  length: 2.6,
+  rest: 0.9,
+  render: () => (
+    <div className={styles.epilogue}>
+      <div className={styles.now} data-part="now" aria-hidden>
+        10:13
+      </div>
+      <h2 data-part="line">Câu chuyện của chúng&nbsp;tôi vẫn đang tiếp&nbsp;diễn...</h2>
+    </div>
+  ),
+  update: (root, p) => {
+    const d = new Date();
+    const now = d.getHours() * 60 + d.getMinutes();
+    // Quay thêm hai vòng ngày rồi dừng đúng ở hiện tại.
+    const m = Math.round(
+      GENESIS_MINUTE + (2 * DAY + now - GENESIS_MINUTE) * ease(seg(p, 0.16, 0.62)),
+    ) % DAY;
+    const two = (n: number) => String(n).padStart(2, "0");
+    part(root, "now")!.textContent = `${two(Math.floor(m / 60))}:${two(m % 60)}`;
+    const line = part(root, "line")!;
+    const t = ease(seg(p, 0.62, 0.84));
+    line.style.opacity = String(t);
+    line.style.transform = `translateY(${(1 - t) * 24}px)`;
+  },
+};
+
 /* ---------- kính vạn hoa ---------- */
 
 let kaleidoscopeImg: HTMLImageElement | null = null;

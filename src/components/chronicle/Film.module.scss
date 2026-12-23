@@ -282,6 +282,35 @@
   font-size: clamp(90px, 23vw, 380px);
 }
 
+.epilogue {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4svh;
+  padding: 0 6vw;
+  background: #000;
+  text-align: center;
+
+  h2 {
+    max-width: 26ch;
+    font-size: clamp(28px, 4.2vw, 64px);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+
+.now {
+  font-family: var(--font-heading), sans-serif;
+  font-size: min(26vw, 38svh);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
 .hint {
   position: absolute;
   left: 0;
