@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import classNames from "classnames";
+import { GlitchFx, LetterFx } from "@once-ui-system/core";
 import styles from "./Friends.module.scss";
 
 export type RelKind = "ally" | "rival";
@@ -154,6 +155,13 @@ export function Friends({ friends, teams, selected, onSelect }: FriendsProps) {
             return (
               <article
                 key={`${f.team}-${f.name}`}
+                // Straight to CSS variables: moving the mouse never re-renders React.
+                onPointerMove={(e) => {
+                  const el = e.currentTarget;
+                  const box = el.getBoundingClientRect();
+                  el.style.setProperty("--mx", `${e.clientX - box.left}px`);
+                  el.style.setProperty("--my", `${e.clientY - box.top}px`);
+                }}
                 ref={(el) => {
                   if (el) cardRefs.current.set(f.name, el);
                   else cardRefs.current.delete(f.name);
@@ -174,6 +182,8 @@ export function Friends({ friends, teams, selected, onSelect }: FriendsProps) {
                   type="button"
                   className={styles.head}
                   aria-expanded={open}
+                  // the scrambling letters must not reach screen readers
+                  aria-label={`${f.name}, ${f.team}${f.isAres ? ", AresVN" : ""}`}
                   onClick={() => onSelect(open ? null : f.name)}
                 >
                   <span className={styles.avatar}>
@@ -184,7 +194,17 @@ export function Friends({ friends, teams, selected, onSelect }: FriendsProps) {
                     )}
                   </span>
                   <span className={styles.who}>
-                    <span className={styles.name}>{f.name}</span>
+                    <span className={styles.name}>
+                      {open && !secret ? (
+                        <GlitchFx speed="medium" className={styles.glitch}>
+                          <LetterFx speed="medium" trigger="instant">
+                            {f.name}
+                          </LetterFx>
+                        </GlitchFx>
+                      ) : (
+                        f.name
+                      )}
+                    </span>
                     <span className={styles.team}>{f.team}</span>
                   </span>
                   {f.isAres && <span className={styles.aresBadge}>AresVN</span>}

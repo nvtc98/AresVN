@@ -143,7 +143,11 @@
   scroll-snap-align: start;
   animation: cardIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--delay, 0ms);
-  transition: flex-basis 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  border-radius: 24px;
+  transition:
+    flex-basis 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    padding 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.3s ease;
 
   &:hover .name {
     color: var(--kind);
@@ -158,10 +162,35 @@
 }
 
 .open {
-  flex-basis: 380px;
+  isolation: isolate;
+  flex-basis: 420px;
+  padding: 20px 22px 24px;
+  background-color: color-mix(in srgb, var(--kind) 9%, #06080d);
   scroll-snap-align: center;
 
+  /* tia sáng theo con trỏ, nằm dưới nội dung */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--kind) 13%, transparent),
+      transparent 65%
+    );
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
   .name {
+    overflow: visible;
     color: var(--kind);
   }
 
@@ -319,5 +348,10 @@
   .body,
   .card.classified .name {
     animation: none;
+  }
+
+  /* chỉ giữ lớp chữ chính, bỏ hai lớp nhiễu */
+  .glitch > :not(:first-child) {
+    display: none;
   }
 }
