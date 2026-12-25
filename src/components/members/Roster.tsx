@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import classNames from "classnames";
+import { GlitchFx, LetterFx } from "@once-ui-system/core";
 import type { PlayerProfile } from "@/data/players";
 import { WeaponWheel } from "./WeaponWheel";
 import styles from "./Roster.module.scss";
@@ -21,6 +22,8 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
     index: number;
     prev: number | null;
     dir: 1 | -1;
+    /** Counts openings and switches, so the name scrambles again each time. */
+    turn: number;
   } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -37,7 +40,7 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
   }, [isOpen]);
 
   const open = (index: number) => {
-    setView({ index, prev: null, dir: 1 });
+    setView({ index, prev: null, dir: 1, turn: (view?.turn ?? 0) + 1 });
     setIsOpen(true);
   };
 
@@ -47,6 +50,7 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
       index,
       prev: view.index,
       dir: dir ?? (index > view.index ? 1 : -1),
+      turn: view.turn + 1,
     });
   };
 
@@ -127,6 +131,13 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
           // click on the backdrop closes
           if (e.target === e.currentTarget) setIsOpen(false);
         }}
+        // Straight to CSS variables: moving the mouse never re-renders React.
+        onPointerMove={(e) => {
+          const el = e.currentTarget;
+          const box = el.getBoundingClientRect();
+          el.style.setProperty("--mx", `${e.clientX - box.left}px`);
+          el.style.setProperty("--my", `${e.clientY - box.top}px`);
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") step(1);
           if (e.key === "ArrowLeft") step(-1);
@@ -147,16 +158,19 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
             </button>
             <div className={styles.dialogContent}>
               <h2 className={styles.dialogName} aria-label={current.name}>
-                <span key={current.name} className={styles.nameIn} aria-hidden="true">
-                  {Array.from(current.name).map((letter, i) => (
-                    <span key={i} style={{ "--i": i } as React.CSSProperties}>
-                      {letter}
-                    </span>
-                  ))}
-                </span>
+                <GlitchFx
+                  key={view.turn}
+                  speed="medium"
+                  className={styles.nameIn}
+                  aria-hidden="true"
+                >
+                  <LetterFx speed="medium" trigger="instant">
+                    {current.name}
+                  </LetterFx>
+                </GlitchFx>
                 {previous && (
                   <span
-                    key={`${previous.name}>${current.name}`}
+                    key={`out-${view.turn}`}
                     className={styles.nameOut}
                     aria-hidden="true"
                   >

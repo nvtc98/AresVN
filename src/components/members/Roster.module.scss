@@ -227,6 +227,26 @@
     display 0.28s allow-discrete,
     overlay 0.28s allow-discrete;
 
+  /* tia sáng theo con trỏ, nằm dưới nội dung */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent-light) 11%, transparent),
+      transparent 65%
+    );
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
   &::backdrop {
     background:
       radial-gradient(
@@ -277,7 +297,7 @@
   }
 }
 
-@keyframes letterIn {
+@keyframes nameIn {
   from {
     opacity: 0;
     transform: translateX(calc(var(--dir) * 70px));
@@ -365,6 +385,9 @@
 }
 
 .dialogContent {
+  /* chừa chỗ cho lớp nhiễu của tên văng ra ngoài mép chữ */
+  margin: -16px 0 0 -20px;
+  padding: 16px 0 0 20px;
   max-height: 100%;
   overflow: hidden auto;
 
@@ -377,8 +400,6 @@
 .dialogName {
   position: relative;
   margin: 0;
-  /* che phần tên đang trượt; chừa chỗ cho đuôi chữ y, g */
-  overflow: hidden;
   padding-bottom: 0.16em;
   white-space: pre;
   /* chừa chỗ cho nút đóng trên màn hình hẹp */
@@ -391,13 +412,7 @@
 }
 
 .nameIn {
-  display: block;
-
-  > span {
-    display: inline-block;
-    animation: letterIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(80ms + var(--i) * 28ms);
-  }
+  animation: nameIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .nameOut {
@@ -554,7 +569,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .nameIn > span,
+  .nameIn,
   .dialogRole,
   .dialogText,
   .face,
@@ -564,7 +579,9 @@
     animation: none;
   }
 
-  .nameOut {
+  /* chỉ giữ lớp chữ chính, bỏ hai lớp nhiễu */
+  .nameOut,
+  .nameIn > :not(:first-child) {
     display: none;
   }
 
