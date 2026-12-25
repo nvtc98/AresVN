@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import classNames from "classnames";
-import { LetterFx } from "@once-ui-system/core";
 import type { PlayerProfile } from "@/data/players";
+import { WeaponWheel } from "./WeaponWheel";
 import styles from "./Roster.module.scss";
 
 const pad = (n: number) => String(n + 1).padStart(2, "0");
@@ -15,7 +15,13 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
     [players],
   );
   const [role, setRole] = useState(roles[0]);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  // Kept after closing so the dialog still has content while it animates out.
+  const [view, setView] = useState<{
+    index: number;
+    prev: number | null;
+    dir: 1 | -1;
+  } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const visible = players
@@ -26,18 +32,32 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
   useEffect(() => {
     const d = dialogRef.current;
     if (!d) return;
-    if (openIndex !== null && !d.open) d.showModal();
-    if (openIndex === null && d.open) d.close();
-  }, [openIndex]);
+    if (isOpen && !d.open) d.showModal();
+    if (!isOpen && d.open) d.close();
+  }, [isOpen]);
 
-  const step = (dir: 1 | -1) => {
-    if (openIndex === null) return;
-    const pos = visible.findIndex((v) => v.index === openIndex);
-    const next = visible[(pos + dir + visible.length) % visible.length];
-    setOpenIndex(next.index);
+  const open = (index: number) => {
+    setView({ index, prev: null, dir: 1 });
+    setIsOpen(true);
   };
 
-  const current = openIndex !== null ? players[openIndex] : null;
+  const go = (index: number, dir?: 1 | -1) => {
+    if (!view || index === view.index) return;
+    setView({
+      index,
+      prev: view.index,
+      dir: dir ?? (index > view.index ? 1 : -1),
+    });
+  };
+
+  const step = (dir: 1 | -1) => {
+    if (!view) return;
+    const pos = visible.findIndex((v) => v.index === view.index);
+    go(visible[(pos + dir + visible.length) % visible.length].index, dir);
+  };
+
+  const current = view ? players[view.index] : null;
+  const previous = view && view.prev !== null ? players[view.prev] : null;
 
   return (
     <div className={styles.wrap}>
@@ -68,7 +88,7 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
                 "--delay": `${i * 60}ms`,
               } as React.CSSProperties
             }
-            onClick={() => setOpenIndex(index)}
+            onClick={() => open(index)}
             aria-label={`${player.name} – ${player.game.cs.role}`}
           >
             <div className={styles.portrait}>
@@ -94,69 +114,84 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
         ref={dialogRef}
         className={styles.dialog}
         style={
-          current?.game.cs.color
-            ? ({ "--tint": current.game.cs.color } as React.CSSProperties)
+          current?.game.cs.accent
+            ? ({
+                "--accent": current.game.cs.accent.base,
+                "--accent-light": current.game.cs.accent.light,
+              } as React.CSSProperties)
             : undefined
         }
-        onClose={() => setOpenIndex(null)}
+        aria-label={current?.name}
+        onClose={() => setIsOpen(false)}
         onClick={(e) => {
           // click on the backdrop closes
-          if (e.target === e.currentTarget) setOpenIndex(null);
+          if (e.target === e.currentTarget) setIsOpen(false);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") step(1);
           if (e.key === "ArrowLeft") step(-1);
         }}
       >
-        {current && openIndex !== null && (
-          <div className={styles.dialogBody}>
+        {current && view && (
+          <div
+            className={styles.dialogBody}
+            style={{ "--dir": view.dir } as React.CSSProperties}
+          >
             <button
               type="button"
               className={styles.close}
-              onClick={() => setOpenIndex(null)}
+              onClick={() => setIsOpen(false)}
               aria-label="Đóng"
             >
               ✕
             </button>
-            <div className={styles.dialogPortrait}>
-              <Image
-                src={`/${current.img}`}
-                alt={current.name}
-                fill
-                sizes="(max-width: 720px) 100vw, 420px"
-                priority
-              />
-            </div>
             <div className={styles.dialogContent}>
-              <span className={styles.dialogNumber}>
-                #{pad(openIndex)} · AresVN
-              </span>
-              <span className={styles.role}>{current.game.cs.role}</span>
-              <h2 className={styles.dialogName}>
-                <LetterFx key={current.name} speed="fast" trigger="instant">
-                  {current.name}
-                </LetterFx>
+              <h2 className={styles.dialogName} aria-label={current.name}>
+                <span key={current.name} className={styles.nameIn} aria-hidden="true">
+                  {Array.from(current.name).map((letter, i) => (
+                    <span key={i} style={{ "--i": i } as React.CSSProperties}>
+                      {letter}
+                    </span>
+                  ))}
+                </span>
+                {previous && (
+                  <span
+                    key={`${previous.name}>${current.name}`}
+                    className={styles.nameOut}
+                    aria-hidden="true"
+                  >
+                    {previous.name}
+                  </span>
+                )}
               </h2>
-              <p className={styles.dialogText}>{current.game.cs.description}</p>
-              {visible.length > 1 && (
-                <div className={styles.dialogNav}>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={() => step(-1)}
-                  >
-                    ← Trước
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={() => step(1)}
-                  >
-                    Tiếp →
-                  </button>
-                </div>
-              )}
+              <p key={`role-${current.name}`} className={styles.dialogRole}>
+                {current.game.cs.role}
+              </p>
+              <p key={`text-${current.name}`} className={styles.dialogText}>
+                {current.game.cs.description}
+              </p>
             </div>
+            {current.game.cs.weapons && (
+              <WeaponWheel shares={current.game.cs.weapons} img={`/${current.img}`} />
+            )}
+            {visible.length > 1 && (
+              <div className={styles.strip}>
+                {visible.map(({ player, index }, i) => (
+                  <button
+                    key={player.name}
+                    type="button"
+                    className={styles.thumb}
+                    aria-label={player.name}
+                    aria-current={index === view.index}
+                    style={{ "--i": i } as React.CSSProperties}
+                    title={player.name}
+                    onClick={() => go(index)}
+                  >
+                    <Image src={`/${player.img}`} alt="" fill sizes="44px" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </dialog>

@@ -190,124 +190,346 @@
 
 /* ---------- detail dialog ---------- */
 
+/* Khai báo kiểu màu để trình duyệt chuyển màu mượt khi đổi người. */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #083850;
+}
+
+@property --accent-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9fdcf5;
+}
+
 .dialog {
-  --tint: rgb(8 40 56);
-  width: min(920px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
+  --accent: #083850;
+  --accent-light: #9fdcf5;
+  width: min(1000px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
   padding: 0;
   border: 0;
-  background: #070a10;
-  color: #e8eef2;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--accent) 13%, #06080d);
+  color: #fff;
   overflow: hidden;
-  box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--tint) 80%, transparent);
+  box-shadow: 0 0 90px color-mix(in srgb, var(--accent) 60%, transparent);
+  /* trạng thái đóng: thu về một đường ngang ở giữa */
+  opacity: 0;
+  clip-path: inset(50% 0);
+  transition:
+    --accent 0.6s ease,
+    --accent-light 0.6s ease,
+    opacity 0.1s ease 0.18s,
+    clip-path 0.28s cubic-bezier(0.45, 0, 0.7, 1),
+    display 0.28s allow-discrete,
+    overlay 0.28s allow-discrete;
 
   &::backdrop {
-    background: rgba(2, 4, 8, 0.75);
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, var(--accent) 62%, transparent),
+        transparent 75%
+      ),
+      color-mix(in srgb, var(--accent) 26%, rgba(3, 5, 9, 0.9));
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      display 0.3s allow-discrete,
+      overlay 0.3s allow-discrete;
   }
 
   &[open] {
-    animation: dialogIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity: 1;
+    /* số âm để không cắt mất quầng sáng quanh viền */
+    clip-path: inset(-120px);
+    transition:
+      --accent 0.6s ease,
+      --accent-light 0.6s ease,
+      opacity 0.15s ease,
+      clip-path 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &::backdrop {
+      opacity: 1;
+    }
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      clip-path: inset(50% 0);
+    }
+
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
   }
 }
 
-@keyframes dialogIn {
+@keyframes letterIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translateX(calc(var(--dir) * 70px));
+  }
+}
+
+@keyframes nameOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * -160px));
+  }
+}
+
+/* vai trò vào từ phía ngược với tên */
+@keyframes roleIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * -60px));
+  }
+}
+
+@keyframes textIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes faceIn {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(calc(var(--dir) * 40deg));
+  }
+}
+
+@keyframes lightIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 1;
+    transform: rotate(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes thumbIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 
 .dialogBody {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  max-height: calc(100vh - 48px);
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8px 32px;
+  /* Chiều cao cố định để dialog không nhảy khi đổi người. */
+  height: min(600px, calc(100dvh - 48px));
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 40px 40px 22px;
 
   @media (max-width: 720px) {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 28px 20px;
     overflow-y: auto;
-  }
-}
 
-.dialogPortrait {
-  position: relative;
-  min-height: 420px;
-  background: radial-gradient(
-    120% 90% at 50% 10%,
-    color-mix(in srgb, var(--tint) 90%, white 10%),
-    #070a10 80%
-  );
-
-  img {
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, transparent 60%, #070a10);
-  }
-
-  @media (max-width: 720px) {
-    min-height: 280px;
-
-    &::after {
-      background: linear-gradient(to bottom, transparent 55%, #070a10);
+    /* svg co lại được nên phải giữ nguyên chiều cao, để dialog cuộn */
+    > * {
+      flex: none;
     }
   }
 }
 
 .dialogContent {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 40px 36px 32px;
-  overflow-y: auto;
-}
+  max-height: 100%;
+  overflow: hidden auto;
 
-.dialogNumber {
-  font-family: var(--font-code), monospace;
-  font-size: 12px;
-  letter-spacing: 0.3em;
-  color: var(--brand-on-background-weak);
+  @media (max-width: 720px) {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .dialogName {
+  position: relative;
+  margin: 0;
+  /* che phần tên đang trượt; chừa chỗ cho đuôi chữ y, g */
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  white-space: pre;
+  /* chừa chỗ cho nút đóng trên màn hình hẹp */
+  padding-right: 48px;
   font-family: var(--font-heading), sans-serif;
-  font-size: clamp(32px, 5vw, 48px);
-  font-weight: 800;
-  line-height: 1.05;
-  color: #fff;
-  text-shadow: 0 0 28px color-mix(in srgb, var(--brand-solid-strong) 50%, transparent);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.nameIn {
+  display: block;
+
+  > span {
+    display: inline-block;
+    animation: letterIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(80ms + var(--i) * 28ms);
+  }
+}
+
+.nameOut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: nameOut 0.28s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+}
+
+.dialogRole {
+  animation: roleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s backwards;
+  margin: 2px 0 18px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--accent-light);
 }
 
 .dialogText {
-  line-height: 1.75;
-  color: #c4ced6;
+  animation: textIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.26s backwards;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: #d3d8e2;
 }
 
-.dialogNav {
+.wheel {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+
+  text {
+    font-family: var(--font-body), sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    fill: #fff;
+    opacity: 0.66;
+    transition: opacity 0.2s ease var(--at);
+  }
+
+  .labelTop {
+    font-weight: 900;
+    opacity: 1;
+  }
+
+  @media (max-width: 720px) {
+    max-height: none;
+    margin: 12px 0;
+
+    text {
+      font-size: 24px;
+    }
+  }
+}
+
+.cell {
+  fill: rgba(255, 255, 255, 0.07);
+}
+
+/* Lớp sáng nằm trên ô tối. Chỉ đổi opacity: màu đã tự chuyển theo --accent. */
+.light {
+  fill: var(--accent-light);
+  opacity: 0;
+  /* sáng lên khi tia quét đi tới, từ vòng trong ra vòng ngoài */
+  transition: opacity 0.22s ease calc(var(--at) + var(--ring) * 35ms);
+  animation: lightIn 0.22s ease calc(var(--at) + var(--ring) * 35ms) backwards;
+}
+
+.lightOn {
+  opacity: 0.5;
+}
+
+.lightTop {
+  opacity: 1;
+}
+
+.face {
+  animation: faceIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.sweep {
+  opacity: 0;
+  pointer-events: none;
+  animation: sweep 0.9s linear;
+
+  path {
+    fill: var(--accent-light);
+    fill-opacity: 0.14;
+  }
+
+  line {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+}
+
+.strip {
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 10px;
 }
 
-.iconBtn {
-  padding: 4px 0;
+.thumb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   background: none;
-  color: #c4ced6;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  opacity: 0.5;
   cursor: pointer;
+  animation: thumbIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(240ms + var(--i) * 35ms);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &:hover {
-    color: #fff;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  &[aria-current="true"] {
+    opacity: 1;
+    transform: translateY(-6px);
+    box-shadow: 0 6px 0 -2px #fff;
   }
 }
 
@@ -316,8 +538,8 @@
   top: 14px;
   right: 14px;
   z-index: 2;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 0;
   background: rgba(0, 0, 0, 0.4);
@@ -332,11 +554,27 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .dialog[open] {
+  .nameIn > span,
+  .dialogRole,
+  .dialogText,
+  .face,
+  .light,
+  .sweep,
+  .thumb {
     animation: none;
   }
 
-  .portrait {
+  .nameOut {
+    display: none;
+  }
+
+  .portrait,
+  .thumb,
+  .light,
+  .wheel text,
+  .dialog,
+  .dialog[open],
+  .dialog::backdrop {
     transition: none;
   }
 }
