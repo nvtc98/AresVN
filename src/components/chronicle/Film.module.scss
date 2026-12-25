@@ -396,6 +396,23 @@
   }
 }
 
+.posterLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+
+  img {
+    object-fit: contain;
+    object-position: top;
+  }
+}
+
 .notice {
   position: absolute;
   inset: 0 6vw 24svh;

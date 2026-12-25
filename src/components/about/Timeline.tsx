@@ -42,7 +42,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
           >
             {phase.img && (
               <div className={styles.img}>
-                <Image src={phase.img} alt="" fill sizes="(max-width: 720px) 100vw, 640px" />
+                <Image src={phase.img} alt="" fill sizes="(max-width: 720px) 100vw, 1200px" quality={90} />
               </div>
             )}
             <div className={styles.body}>

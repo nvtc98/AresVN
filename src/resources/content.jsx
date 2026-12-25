@@ -208,7 +208,7 @@ const about = {
       era: "Giai đoạn I",
       id: "genesis",
       title: "AresVN: Genesis",
-      img: "/images/timeline/genesis.webp",
+      img: "/images/timeline/genesis.png",
       text: "Vào đúng 10 giờ 13 phút — 21/02/2019, h1enle đọc lên cái tên ấy: AresVN. Khoảng cách không còn tồn tại, chúng tôi đang đứng cạnh nhau: h1enle - Hyle - Breezee - env1 - D O R M. Màn đêm bị xé toạc. AresVN chính thức được khai sinh từ hư vô.",
     },
     {
@@ -217,7 +217,7 @@ const about = {
       era: "Giai đoạn II",
       id: "kaleidoscope",
       title: "AresVN: Kaleidoscope",
-      img: "/images/timeline/kaleidoscope.webp",
+      img: "/images/timeline/kaleidoscope.png",
       text: "Thời kỳ chinh phạt VALORANT, mở rộng văn hóa và thành viên, chia core team – sub team, có thêm người giám hộ mới của Discord. Rạp xiếc lan sang mọi chiến trường từ PvP đến PvE.",
     },
     {
@@ -226,7 +226,7 @@ const about = {
       era: "Giai đoạn III",
       id: "civil-war",
       title: "AresVN: Civil War",
-      img: "/images/timeline/civil-war.webp",
+      img: "/images/timeline/civil-war.png",
       text: "Thời kỳ đen tối nhất của AresVN.",
     },
     {
@@ -234,6 +234,7 @@ const about = {
       date: "07.2025 – 02.09.2025",
       id: "emblem-lost",
       title: "Operation: Emblem Lost",
+      img: "/images/timeline/emblem-lost.png",
       text: "Avatar của cả đội bị tráo đổi trên Steam, YouTube, Discord và Messenger mà không ai buồn để tâm. Cả team hội quân offline tại Dino Gaming ngày 02/09/2025 — ngay sau buổi chơi, mọi thay đổi biến mất. AresVN khôi phục nền văn minh.",
     },
     {
@@ -256,7 +257,7 @@ const about = {
       era: "Giai đoạn IV",
       id: "assemble",
       title: "AresVN: Assemble",
-      img: "/images/timeline/assemble.webp",
+      img: "/images/timeline/assemble.png",
       text: "Mỗi người một lối đi, bận rộn với cuộc sống riêng, nhưng chỉ cần một lệnh hiệu triệu, tất cả lại hội quân dưới một mái nhà — khí thế vẹn nguyên, ăn ý đến kỳ lạ. Kỷ nguyên Assemble vẫn đang tiếp diễn.",
     },
     {

@@ -11,6 +11,8 @@ const nextConfig = {
   transpilePackages: ["next-mdx-remote"],
   // DB nhung, chi dung khi chay tren may (trang Community)
   serverExternalPackages: ["@electric-sql/pglite"],
+  // 90 cho anh lon o trang bien nien su va about
+  images: { qualities: [75, 90] },
   outputFileTracingExcludes: { "/*": ["node_modules/@electric-sql/**"] },
   sassOptions: {
     silenceDeprecations: ["legacy-js-api"],

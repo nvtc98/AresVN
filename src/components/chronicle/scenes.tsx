@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import type { TimelineItem } from "@/components/about/Timeline";
 import styles from "./Film.module.scss";
 
@@ -42,7 +42,7 @@ const parts = (root: HTMLElement, name: string) =>
 const Still = ({ item }: { item: TimelineItem }) =>
   item.img ? (
     <div className={styles.still} data-part="still">
-      <Image src={item.img} alt="" fill sizes="100vw" />
+      <Image src={item.img} alt="" fill sizes="100vw" quality={90} />
     </div>
   ) : null;
 
@@ -122,6 +122,10 @@ export const epilogue: SceneDef = {
 
 /* ---------- kính vạn hoa ---------- */
 
+/** Ảnh cho canvas cũng đi qua bộ nén của Next, khỏi tải file gốc vài MB. */
+const optimized = (src: string) =>
+  getImageProps({ src, alt: "", width: 1920, height: 1280, quality: 90 }).props.src;
+
 let kaleidoscopeImg: HTMLImageElement | null = null;
 
 function drawKaleidoscope(root: HTMLElement, p: number) {
@@ -142,15 +146,19 @@ function drawKaleidoscope(root: HTMLElement, p: number) {
 
   const w = root.clientWidth;
   const h = root.clientHeight;
-  if (canvas.width !== w) canvas.width = w;
-  if (canvas.height !== h) canvas.height = h;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pw = Math.round(w * dpr);
+  const ph = Math.round(h * dpr);
+  if (canvas.width !== pw) canvas.width = pw;
+  if (canvas.height !== ph) canvas.height = ph;
+  ctx.imageSmoothingQuality = "high";
 
   const wedges = 12;
   const angle = (Math.PI * 2) / wedges;
   const radius = Math.hypot(w, h) / 2;
   const scale = radius / 330;
 
-  ctx.setTransform(1, 0, 0, 1, w / 2, h / 2);
+  ctx.setTransform(dpr, 0, 0, dpr, pw / 2, ph / 2);
   ctx.rotate(p * 0.7);
   for (let i = 0; i < wedges; i++) {
     ctx.save();
@@ -212,7 +220,9 @@ const SCENES: Record<string, SceneDef> = {
     day: "2020-12-01",
     length: 2.2,
     rest: 0.6,
-    render: ({ item }) => <canvas className={styles.canvas} data-src={item.img} />,
+    render: ({ item }) => (
+      <canvas className={styles.canvas} data-src={item.img && optimized(item.img)} />
+    ),
     update: drawKaleidoscope,
   },
 
@@ -241,31 +251,47 @@ const SCENES: Record<string, SceneDef> = {
     },
   },
 
-  // Avatar bị tráo sang người khác rồi trở lại như cũ.
+  // Poster chiến dịch (giữ nguyên khung để không cắt mất tên trên ảnh), rồi
+  // avatar bị tráo sang người khác và trở lại như cũ.
   "emblem-lost": {
     day: "2025-07-01",
-    length: 2,
-    rest: 0.6,
-    render: ({ cast }) => (
-      <div className={styles.emblems}>
-        {cast.map((m, i) => (
-          <div key={m.name}>
-            <Image src={m.img} alt="" fill sizes="(max-width: 720px) 50vw, 40vw" />
-            <div data-part="swap">
-              <Image
-                src={cast[(i + 3) % cast.length].img}
-                alt=""
-                fill
-                sizes="(max-width: 720px) 50vw, 40vw"
-              />
+    length: 3.4,
+    rest: 0.2,
+    ownTitle: true,
+    render: ({ item, cast }) => (
+      <>
+        <h2 className={styles.srOnly}>{item.title}</h2>
+        <div className={styles.emblems}>
+          {cast.map((m, i) => (
+            <div key={m.name}>
+              <Image src={m.img} alt="" fill sizes="(max-width: 720px) 50vw, 40vw" quality={90} />
+              <div data-part="swap">
+                <Image
+                  src={cast[(i + 3) % cast.length].img}
+                  alt=""
+                  fill
+                  sizes="(max-width: 720px) 50vw, 40vw"
+                  quality={90}
+                />
+              </div>
             </div>
+          ))}
+        </div>
+        <div className={styles.posterLayer} data-part="layer">
+          <div className={styles.caseBackdrop}>
+            <Image src={item.img ?? ""} alt="" fill sizes="50vw" />
           </div>
-        ))}
-      </div>
+          <div className={styles.poster} data-part="poster">
+            <Image src={item.img ?? ""} alt="" fill sizes="100vw" quality={90} />
+          </div>
+        </div>
+      </>
     ),
     update: (root, p) => {
+      part(root, "poster")!.style.transform = `scale(${0.94 + ease(seg(p, 0, 0.3)) * 0.06})`;
+      part(root, "layer")!.style.opacity = String(1 - ease(seg(p, 0.34, 0.46)));
       parts(root, "swap").forEach((el, i) => {
-        const t = seg(p, 0.2 + i * 0.03, 0.38 + i * 0.03) - seg(p, 0.8, 0.92);
+        const t = seg(p, 0.52 + i * 0.02, 0.64 + i * 0.02) - seg(p, 0.86, 0.95);
         const hidden = (1 - t) * 100;
         el.style.clipPath = i % 2 ? `inset(${hidden}% 0 0 0)` : `inset(0 0 ${hidden}% 0)`;
       });
@@ -421,7 +447,7 @@ const SCENES: Record<string, SceneDef> = {
         </div>
         <div className={styles.caseFile}>
           <div className={styles.caseBanner} data-part="banner">
-            <Image src={item.img ?? ""} alt="" fill sizes="(max-width: 720px) 250vw, 100vw" />
+            <Image src={item.img ?? ""} alt="" fill sizes="(max-width: 720px) 250vw, 100vw" quality={90} />
           </div>
           <p className={styles.caseText} data-part="case">
             {(item.text.match(/D O R M\S*|\S+/g) ?? []).map((word, i) => (
