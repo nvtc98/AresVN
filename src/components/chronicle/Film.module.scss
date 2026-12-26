@@ -38,6 +38,77 @@
   clip-path: inset(50%);
 }
 
+/* ---------- thước phim mở màn ---------- */
+
+.reel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.strip {
+  position: relative;
+  --h: min(42svh, 62vw);
+  --hole: calc(var(--h) * 0.075);
+  display: flex;
+  flex: none;
+  gap: calc(var(--h) * 0.05);
+  padding: calc(var(--hole) * 2) calc(var(--h) * 0.05);
+  /* mép phim trên và dưới, lỗ phim là phần thủng nhìn xuyên xuống nền đen */
+  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Crect x='5' width='10' height='10' rx='2'/%3E%3C/svg%3E");
+  background:
+    var(--holes) 0 calc(var(--hole) * 0.5) / calc(var(--hole) * 2) var(--hole) repeat-x,
+    var(--holes) 0 calc(100% - var(--hole) * 0.5) / calc(var(--hole) * 2) var(--hole) repeat-x,
+    #2a2622;
+  will-change: transform;
+}
+
+.frame {
+  position: relative;
+  flex: none;
+  width: calc(var(--h) * 1.5);
+  height: var(--h);
+  overflow: hidden;
+  border-radius: calc(var(--h) * 0.02);
+  background: #000;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+/* Đoạn đếm ngược 3, 2, 1 ở cuối phim, ngay trước khi vào chuyện. */
+.leader {
+  display: grid;
+  place-content: center;
+  background:
+    linear-gradient(#1a1714, #1a1714) 50% 50% / 2px 100% no-repeat,
+    linear-gradient(#1a1714, #1a1714) 50% 50% / 100% 2px no-repeat,
+    radial-gradient(
+      circle closest-side,
+      transparent 76%,
+      #1a1714 77% 79%,
+      transparent 80% 88%,
+      #1a1714 89% 91%,
+      transparent 92%
+    ),
+    #cfc6b4;
+  color: #1a1714;
+  font-family: var(--font-heading), sans-serif;
+  font-size: calc(var(--h) * 0.6);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.screen[data-reel="true"] {
+  .when,
+  .rail:not(:focus-within) {
+    opacity: 0;
+  }
+}
+
 /* ---------- hai dải đen trên dưới ---------- */
 
 .bar {
@@ -71,7 +142,9 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition: color 0.4s ease;
+  transition:
+    color 0.4s ease,
+    opacity 0.5s ease;
 
   &[data-running="true"] {
     color: var(--c);
@@ -128,6 +201,7 @@
   display: flex;
   height: 24px;
   transform: translateY(50%);
+  transition: opacity 0.5s ease;
 
   a {
     position: relative;
@@ -270,7 +344,15 @@
 }
 
 .clock {
+  z-index: 2; /* nằm trên khung phim chứa nó */
+  opacity: 0;
   font-size: clamp(90px, 23vw, 380px);
+  font-variant-numeric: tabular-nums;
+}
+
+.screen .date {
+  font-size: min(13.5vw, 300px);
+  white-space: nowrap;
 }
 
 .epilogue {
@@ -304,6 +386,7 @@
 
 .hint {
   position: absolute;
+  z-index: 2;
   left: 0;
   right: 0;
   bottom: 6svh;

@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import Image, { getImageProps } from "next/image";
 import type { TimelineItem } from "@/components/about/Timeline";
 import styles from "./Film.module.scss";
@@ -30,7 +31,7 @@ interface SceneDef {
   ownTitle?: boolean;
   /** Cảnh tự hiện cả tiêu đề lẫn mô tả. */
   ownCaption?: boolean;
-  render: (ctx: { item: TimelineItem; cast: CastMember[] }) => React.ReactNode;
+  render: (ctx: { item: TimelineItem; cast: CastMember[]; frames?: string[] }) => React.ReactNode;
   update?: Update;
 }
 
@@ -46,7 +47,7 @@ const Still = ({ item }: { item: TimelineItem }) =>
     </div>
   ) : null;
 
-/* ---------- mở đầu: năm cái tên tiến lại gần nhau ---------- */
+/* ---------- mở đầu: thước phim chạy hết, rồi năm cái tên tiến lại gần nhau ---------- */
 
 const FAR = [
   [-34, -34],
@@ -56,11 +57,42 @@ const FAR = [
   [4, -40],
 ];
 
+/* Các chặng của cảnh mở màn: phim chạy, phóng vào khung ngày, đồng hồ chạy, rồi tới năm cái tên. */
+/** Phim dừng lại và bắt đầu phóng vào khung cuối. */
+const WOUND = 0.32;
+/** Khung cuối phủ kín cảnh. */
+const REEL = 0.47;
+/** Đồng hồ dừng ở giờ khai sinh; ngày giờ ở góc và thanh tua hiện ra. */
+export const CLOCKED = 0.64;
+/** 10:13, tính bằng phút. */
+const BIRTH = 10 * 60 + 13;
+
 export const prologue: SceneDef = {
-  length: 2.2,
-  rest: 0.85,
-  render: () => (
+  length: 6,
+  rest: CLOCKED + 0.85 * (1 - CLOCKED),
+  render: ({ item, frames = [] }) => (
     <>
+      <div className={styles.reel} data-part="reel" aria-hidden="true">
+        <div className={styles.strip} data-part="strip">
+          {frames.map((src, i) => (
+            <div key={src} className={styles.frame}>
+              <Image src={src} alt="" fill sizes="(max-width: 720px) 90vw, 45vw" {...(i < 3 ? { priority: true } : { loading: "eager" as const })} />
+            </div>
+          ))}
+          {[3, 2, 1].map((n) => (
+            <div key={n} className={classNames(styles.frame, styles.leader)}>
+              <span>{n}</span>
+            </div>
+          ))}
+          <div className={styles.frame} data-part="target" />
+          {/* đuôi phim, để bên phải khung cuối không bị trống */}
+          <div className={styles.frame} />
+          <div className={styles.frame} />
+        </div>
+      </div>
+      <div className={classNames(styles.clock, styles.date)} data-part="date">
+        {item.date.split(" · ")[0]}
+      </div>
       <div className={styles.clock} data-part="clock">
         10:13
       </div>
@@ -75,16 +107,47 @@ export const prologue: SceneDef = {
     </>
   ),
   update: (root, p) => {
-    const e = ease(seg(p, 0.12, 0.85));
     const { clientWidth: w, clientHeight: h } = root;
+
+    const date = part(root, "date")!;
+    const inReel = p < REEL;
+
+    // Phim chạy ngang, dừng khi khung ngày ở giữa, rồi phóng tới khi khung đó
+    // phủ kín cảnh. Dòng ngày thật đi theo khung nên lúc bỏ phim đi không bị giật.
+    if (inReel) {
+      const strip = part(root, "strip")!;
+      const target = part(root, "target")!;
+      const center = target.offsetLeft + target.offsetWidth / 2;
+      const from = -0.06 * w;
+      const x = from + (w / 2 - center - from) * ease(seg(p, 0, WOUND));
+      const full = 1.04 * Math.max(w / target.offsetWidth, h / target.offsetHeight);
+      const zoom = full ** ease(seg(p, WOUND, REEL));
+      strip.style.transformOrigin = `${center}px 50%`;
+      strip.style.transform = `translateX(${x}px) scale(${zoom})`;
+      date.style.transform = `translateX(${x + center - w / 2}px) scale(${zoom / full})`;
+    } else {
+      date.style.transform = "none";
+    }
+    part(root, "reel")!.style.visibility = inReel ? "inherit" : "hidden";
+    part(root, "hint")!.style.opacity = String(1 - seg(p, 0, 0.05));
+
+    // Ngày nhường chỗ cho đồng hồ, chạy nhanh rồi chậm dần tới 10:13.
+    const r = seg(p, REEL, CLOCKED);
+    const q = seg(p, CLOCKED, 1);
+    date.style.opacity = String(1 - seg(r, 0.12, 0.26));
+    const minutes = Math.round(BIRTH * (1 - (1 - seg(r, 0.26, 1)) ** 3));
+    const two = (n: number) => String(n).padStart(2, "0");
+    const clock = part(root, "clock")!;
+    clock.textContent = `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
+    clock.style.opacity = String(seg(r, 0.22, 0.34) * (1 - seg(q, 0.12, 0.42)));
+
+    const e = ease(seg(q, 0.12, 0.85));
     parts(root, "founder").forEach((el, i) => {
       const x = (FAR[i][0] * (1 - e) * w) / 100;
       const y = (FAR[i][1] * (1 - e) * h) / 100 + (i - 2) * e * h * 0.15;
       el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
-      el.style.opacity = String(seg(p, 0.04, 0.25));
+      el.style.opacity = String(seg(q, 0.04, 0.25));
     });
-    part(root, "clock")!.style.opacity = String(1 - seg(p, 0.05, 0.4));
-    part(root, "hint")!.style.opacity = String(1 - seg(p, 0, 0.08));
   },
 };
 

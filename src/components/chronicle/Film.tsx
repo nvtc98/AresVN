@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import classNames from "classnames";
 import { PHASE_COLORS, type TimelineItem } from "@/components/about/Timeline";
-import { FOUNDERS, type CastMember, clamp, epilogue, prologue, sceneFor, seg } from "./scenes";
+import { CLOCKED, FOUNDERS, type CastMember, clamp, epilogue, prologue, sceneFor, seg } from "./scenes";
 import styles from "./Film.module.scss";
 
 interface FilmProps {
@@ -115,6 +115,8 @@ export function Film({ title, items, cast }: FilmProps) {
         def.update?.(el, reduced.matches ? def.rest : clamp(p));
       });
 
+      // Ẩn ngày tháng và thanh tua cho tới khi đồng hồ mở màn dừng lại.
+      screen.dataset.reel = String(k === 0 && progress[0] < CLOCKED && !reduced.matches);
       if (when) {
         const t = clamp(progress[k] / TRAVEL);
         const from = days[Math.max(0, k - 1)];
@@ -199,7 +201,7 @@ export function Film({ title, items, cast }: FilmProps) {
       className={styles.film}
       style={{ "--total": total + 1 } as React.CSSProperties}
     >
-      <div ref={screenRef} className={styles.screen}>
+      <div ref={screenRef} className={styles.screen} data-reel="true">
         <h1 className={styles.srOnly}>{title}</h1>
 
         <div className={classNames(styles.bar, styles.barTop)}>
@@ -207,7 +209,11 @@ export function Film({ title, items, cast }: FilmProps) {
         </div>
 
         <section className={styles.scene} data-scene="intro">
-          {prologue.render({ item: items[0], cast })}
+          {prologue.render({
+            item: items[0],
+            cast,
+            frames: items.flatMap((item) => (item.img ? [item.img] : [])),
+          })}
         </section>
 
         {items.map((item, i) => {
