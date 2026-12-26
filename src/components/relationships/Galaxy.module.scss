@@ -1,0 +1,120 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: clamp(420px, 58vw, 640px);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* tan dần vào nền trang, không có mép khung */
+    mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  }
+}
+
+.core {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 480px;
+  height: 480px;
+  pointer-events: none;
+  mix-blend-mode: screen;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+}
+
+.planet {
+  --kind: #22d3ee;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.rival {
+  --kind: #ff4d5e;
+}
+
+.globe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #05070d;
+  box-shadow:
+    0 0 18px 2px color-mix(in srgb, var(--kind) 65%, transparent),
+    0 0 52px 6px color-mix(in srgb, var(--kind) 30%, transparent);
+
+  img {
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  /* khối cầu: sáng ở góc trên, tối dần về phía kia, viền khí quyển */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 24%, #ffffff66, #ffffff00 34%);
+    box-shadow:
+      inset -16px -16px 26px #02030ad9,
+      inset 4px 4px 12px color-mix(in srgb, var(--kind) 80%, transparent);
+  }
+}
+
+.label {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 170px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 10px #000,
+    0 0 4px #000;
+}
+
+.active .label,
+.planet:hover .label {
+  color: var(--kind);
+}
+
+@media (max-width: 600px) {
+  .stage {
+    height: 480px;
+  }
+
+  .label {
+    max-width: 120px;
+    font-size: 15px;
+  }
+}

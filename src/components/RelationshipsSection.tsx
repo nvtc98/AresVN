@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useCallback, useRef, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import Image from "next/image";
 import { PixelImage } from "@/components/magicui/PixelImage";
 import { PageHero, SectionTitle } from "@/components/fx/PageHero";
 import { SpotlightCard } from "@/components/fx/SpotlightCard";
 import { Column, Flex, GlitchFx, LetterFx, Text } from "@once-ui-system/core";
+import { Galaxy } from "@/components/relationships/Galaxy";
 import { Friends, type Friend } from "@/components/relationships/Friends";
 import { friendProfiles } from "@/resources";
 import { players } from "@/data/players";
@@ -22,12 +23,6 @@ interface Relationship {
   name: string;
   relationship: string;
   descriptions: string[];
-}
-
-interface OrbitTeam {
-  img: string;
-  name: string;
-  data: Relationship | null;
 }
 
 interface RelationshipsSectionProps {
@@ -110,112 +105,36 @@ export const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
     [orderedRels],
   );
 
-  const innerOrbit: OrbitTeam[] = [
-    {
-      img: "/images/relationships/g3esports.webp",
-      name: "G3 Esports",
-      data: findRel(relationships, "G3 Esports"),
-    },
-    {
-      img: "/images/relationships/theeyes.webp",
-      name: "The Eyes",
-      data: findRel(relationships, "The Eyes"),
-    },
-    {
-      img: "/images/relationships/afterschoolweatherclub.webp",
-      name: "Afterschool Weather Club",
-      data: findRel(relationships, "Afterschool Weather Club"),
-    },
-  ];
+  const galaxyRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
-  const outerOrbit: OrbitTeam[] = [
-    {
-      img: "/images/relationships/paragames.webp",
-      name: "Paragames Team",
-      data: findRel(relationships, "Paragames Team"),
-    },
-    {
-      img: "/images/relationships/nomadstavern.webp",
-      name: "Nomads' Tavern",
-      data: findRel(relationships, "Nomads' Tavern"),
-    },
-    {
-      img: "/images/relationships/rinfarm.webp",
-      name: "RinFarm",
-      data: findRel(relationships, "RinFarm"),
-    },
-  ];
+  // Màn rộng: hồ sơ nằm cạnh thiên hà. Màn hẹp: nằm dưới. Chờ React vẽ xong rồi mới cuộn.
+  const showDetail = () =>
+    requestAnimationFrame(() => {
+      const wide = window.matchMedia("(min-width: 901px)").matches;
+      (wide ? galaxyRef : detailRef).current?.scrollIntoView({
+        behavior: "smooth",
+        block: wide ? "center" : "nearest",
+      });
+    });
 
-  const ICON = 64;
-
-  const orbitRef = useRef<HTMLDivElement>(null);
-
-  const handleClickTeam = useCallback((team: OrbitTeam) => {
-    if (team.data) {
-      setSelected((prev) => (prev?.name === team.name ? null : team.data));
-    }
-  }, []);
+  const selectFromPlanet = (name: string) => {
+    if (selected?.name === name) return setSelected(null);
+    setSelected(findRel(relationships, name));
+    showDetail();
+  };
 
   const selectFromCard = (rel: Relationship) => {
     setSelected(rel);
-    orbitRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    showDetail();
   };
-
-  // Quỹ đạo chạy hoàn toàn bằng CSS animation (GPU) - không re-render React mỗi frame.
-  const renderRing = (
-    items: OrbitTeam[],
-    radius: number,
-    duration: number,
-    reverse: boolean,
-  ) => (
-    <div
-      className={`${styles.orbitRing} ${reverse ? styles.orbitReverse : ""}`}
-      style={{ "--orbit-duration": `${duration}s` } as React.CSSProperties}
-    >
-      {items.map((team, i) => {
-        const angle = (360 / items.length) * i;
-        return (
-          <div
-            key={team.name}
-            className={styles.orbitSlot}
-            style={{
-              transform: `rotate(${angle}deg) translateX(${radius}px) rotate(${-angle}deg)`,
-            }}
-          >
-            <div className={styles.orbitUpright}>
-              <button
-                type="button"
-                aria-label={team.name}
-                className={`${styles.orbitAvatar} ${styles[relKind(team.data)]} ${
-                  selected?.name === team.name ? styles.orbitAvatarActive : ""
-                }`}
-                style={{ width: ICON, height: ICON }}
-                onClick={() => handleClickTeam(team)}
-              >
-                <Image
-                  src={team.img}
-                  alt={team.name}
-                  width={ICON}
-                  height={ICON}
-                  className={styles.orbitImage}
-                />
-              </button>
-              <div className={styles.tooltip}>{team.name}</div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-
-  const hasSelected = selected !== null;
 
   return (
     <Column fillWidth gap="48" style={{ paddingBottom: 96 }}>
       <PageHero
         kicker={`Liên minh · ${relationships.length} thế lực`}
         title="Mối quan hệ"
-        subtitle="Đồng minh, đối thủ và những kẻ âm thầm đứng sau. Bấm vào một biểu tượng trên quỹ đạo để xem hồ sơ."
+        subtitle="Đồng minh, đối thủ và những kẻ âm thầm đứng sau. Bấm vào một hành tinh để xem hồ sơ."
       >
         <div className={styles.legend}>
           {(Object.keys(KIND_LABEL) as RelKind[]).map((k) => (
@@ -227,53 +146,18 @@ export const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
         </div>
       </PageHero>
 
-      {/* Two-column layout: orbit (left) + detail (right) */}
-      <div
-        className={`${styles.splitLayout} ${hasSelected ? styles.splitLayoutOpen : ""}`}
-      >
-        {/* Left: orbit */}
-        <div className={styles.orbitSide}>
-          <div className={styles.orbitContainer} ref={orbitRef}>
-            {/* Center logo */}
-            <div className={styles.centerLogo}>
-              <Image
-                src="/images/logo/Fantastic_Four_Logo_Remastered.webp"
-                alt="AresVN"
-                width={480}
-                height={480}
-                className={styles.centerImage}
-              />
-            </div>
+      <div className={styles.galaxy} ref={galaxyRef}>
+        <Galaxy
+          teams={orderedRels.map((rel) => ({
+            name: rel.name,
+            img: rel.img,
+            kind: relKind(rel),
+          }))}
+          selected={selected?.name ?? null}
+          onSelect={selectFromPlanet}
+        />
 
-            {/* Orbit paths */}
-            <svg className={styles.pathSvg}>
-              <circle
-                cx="50%"
-                cy="50%"
-                r={140}
-                fill="none"
-                className={styles.pathCircle}
-              />
-            </svg>
-            <svg className={styles.pathSvg}>
-              <circle
-                cx="50%"
-                cy="50%"
-                r={240}
-                fill="none"
-                className={styles.pathCircle}
-              />
-            </svg>
-
-            {renderRing(innerOrbit, 140, 30, false)}
-            {renderRing(outerOrbit, 240, 45, true)}
-          </div>
-        </div>
-
-        {/* Right: detail panel */}
-        <div
-          className={`${styles.detailSide} ${hasSelected ? styles.detailSideOpen : ""}`}
-        >
+        <div className={styles.detail} ref={detailRef}>
           {selected &&
             (() => {
               const kind = relKind(selected);

@@ -1,72 +1,33 @@
-/* ---- split layout ---- */
+/* ---- thiên hà và khung hồ sơ ---- */
 
-.splitLayout {
+.galaxy {
   position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 580px;
 }
 
-/* ---- orbit side ---- */
-
-.orbitSide {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-}
-
-.orbitContainer {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 580px;
-  overflow: visible;
-}
-
-.centerLogo {
+/* nổi bên phải thiên hà, cao quá thì cuộn trong khung */
+.detail {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  mix-blend-mode: screen;
-}
-
-.centerImage {
-  width: 480px;
-  height: 480px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: var(--shadow-l);
-}
-
-/* ---- detail side ---- */
-
-/* Desktop: a real second column that grows open, so tall content is never
-   clipped — the row simply gets taller. */
-.detailSide {
-  position: relative;
   z-index: 10;
-  flex: 0 0 0;
-  width: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    flex-basis 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    width 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.4s ease;
+  top: 50%;
+  right: 0;
+  width: 400px;
+  max-height: 100%;
+  overflow-y: auto;
+  translate: 0 -50%;
+  scroll-margin: 24px;
+
+  &:empty {
+    display: none;
+  }
 }
 
-.detailSideOpen {
-  flex-basis: 420px;
-  width: 420px;
-  opacity: 1;
-  overflow: visible;
-  padding: 24px 0;
+@media (max-width: 900px) {
+  .detail {
+    position: static;
+    width: 100%;
+    max-height: none;
+    translate: none;
+  }
 }
 
 .detailCard {
@@ -137,155 +98,6 @@
   &:hover {
     background: var(--neutral-alpha-weak);
     color: var(--neutral-on-background-strong);
-  }
-}
-
-/* ---- orbit path ---- */
-
-.pathSvg {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.pathCircle {
-  stroke: var(--neutral-alpha-weak);
-  stroke-width: 1;
-}
-
-/* ---- orbit rings (pure CSS animation, GPU composited) ---- */
-
-@keyframes orbitSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.orbitRing {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  z-index: 3;
-  will-change: transform;
-  animation: orbitSpin var(--orbit-duration, 30s) linear infinite;
-}
-
-.orbitSlot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-
-  &:hover {
-    z-index: 20;
-  }
-}
-
-/* Counter-rotate so the avatars stay upright while the ring spins */
-.orbitUpright {
-  position: absolute;
-  translate: -50% -50%;
-  animation: orbitSpin var(--orbit-duration, 30s) linear infinite reverse;
-
-  &:hover .tooltip {
-    opacity: 1;
-  }
-}
-
-.orbitReverse {
-  animation-direction: reverse;
-}
-
-.orbitReverse .orbitUpright {
-  animation-direction: normal;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbitRing,
-  .orbitUpright {
-    animation-play-state: paused;
-  }
-}
-
-/* ---- avatar buttons ---- */
-
-.orbitAvatar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--page-background);
-  border: 2px solid var(--neutral-border-medium);
-  border-radius: 50%;
-  cursor: pointer;
-  padding: 0;
-  box-shadow: var(--shadow-s);
-  overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-
-  &:hover {
-    border-color: var(--brand-border-strong);
-    box-shadow: var(--shadow-m);
-  }
-}
-
-.orbitAvatar.ally,
-.orbitAvatar.rival {
-  border-color: color-mix(in srgb, var(--kind) 55%, transparent);
-
-  &:hover {
-    border-color: var(--kind);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--kind) 60%, transparent);
-  }
-}
-
-.orbitAvatarActive {
-  border-color: var(--kind, var(--brand-solid-strong)) !important;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--kind, var(--brand-solid-strong)) 70%, transparent) !important;
-}
-
-.orbitImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-}
-
-/* ---- tooltip ---- */
-
-.tooltip {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  background: var(--neutral-solid-strong);
-  color: var(--neutral-on-solid-strong);
-  padding: 5px 12px;
-  border-radius: var(--radius-s);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: var(--shadow-m);
-  z-index: 100;
-
-  /* Arrow pointing down */
-  &::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 6px solid transparent;
-    border-top-color: var(--neutral-solid-strong);
   }
 }
 
@@ -441,42 +253,4 @@
   font-size: 15px;
   line-height: 1.6;
   color: var(--neutral-on-background-weak);
-}
-
-/* ---------- mobile: stack orbit + detail, shrink orbit ---------- */
-
-@media (max-width: 860px) {
-  .splitLayout {
-    flex-direction: column;
-  }
-
-  .detailSide {
-    width: 100%;
-    flex-basis: auto;
-    opacity: 1;
-    display: none;
-    transition: none;
-  }
-
-  .detailSideOpen {
-    padding: 0;
-  }
-
-  .detailSideOpen {
-    display: block;
-  }
-}
-
-@media (max-width: 600px) {
-  .splitLayout {
-    min-height: 0;
-  }
-
-  .orbitContainer {
-    height: 360px;
-  }
-
-  .orbitContainer > * {
-    scale: 0.6;
-  }
 }
