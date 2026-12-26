@@ -5,39 +5,6 @@
   width: 100%;
 }
 
-/* ---------- filters ---------- */
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 28px;
-}
-
-.chip {
-  padding: 4px 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--neutral-on-background-weak);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
-
-  &:hover {
-    color: var(--neutral-on-background-strong);
-  }
-}
-
-.chipActive {
-  color: var(--neutral-on-background-strong);
-  border-color: var(--brand-solid-strong);
-}
-
 /* ---------- grid ---------- */
 
 /* Tường chân dung: tràn hai mép, các ô dính liền nhau. */
@@ -508,43 +475,97 @@
   }
 }
 
+/* Dải ô vuông cắt xéo, hai ô ngoài cùng bo góc. */
 .strip {
+  --cut: 9px;
+  --gap: 4px;
+  /* luôn vừa một hàng: ô co lại khi màn hình hẹp */
+  --size: min(
+    44px,
+    calc((100vw - 40px - (var(--count) - 1) * var(--gap)) / var(--count))
+  );
   grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
   padding-top: 10px;
+
+  @media (max-width: 720px) {
+    --cut: 7px;
+    --gap: 3px;
+  }
 }
 
 .thumb {
   position: relative;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  /* cộng phần vát để diện tích nhìn thấy vẫn là ô vuông */
+  width: calc(var(--size) + var(--cut));
+  height: var(--size);
   padding: 0;
+  overflow: hidden;
   border: 0;
   background: none;
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: pointer;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
   animation: thumbIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(240ms + var(--i) * 35ms);
-  transition:
-    opacity 0.2s ease,
-    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.3s ease;
 
-  &:hover {
-    opacity: 1;
+  /* ô sau lấn vào phần vát của ô trước, chỉ chừa khe xéo */
+  & + & {
+    margin-left: calc(var(--gap) - var(--cut));
   }
 
-  &:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 2px;
+  &:first-child {
+    width: calc(var(--size) + var(--cut) / 2);
+    border-radius: 12px 0 0 12px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  }
+
+  &:last-child {
+    width: calc(var(--size) + var(--cut) / 2);
+    border-radius: 0 12px 12px 0;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  img {
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ô đứng yên, chỉ logo bên trong phóng nhẹ */
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.85;
+    }
+
+    &:hover img {
+      transform: scale(1.14);
+    }
   }
 
   &[aria-current="true"] {
     opacity: 1;
-    transform: translateY(-6px);
-    box-shadow: 0 6px 0 -2px #fff;
+  }
+
+  /* viền focus vẽ vào trong, vì phần ngoài bị vát cắt mất */
+  &:focus-visible {
+    outline: none;
+    opacity: 1;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 4px #fff;
+    }
   }
 }
 
@@ -587,6 +608,7 @@
 
   .portrait,
   .thumb,
+  .thumb img,
   .light,
   .wheel text,
   .dialog,

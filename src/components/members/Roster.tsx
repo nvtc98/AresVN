@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import classNames from "classnames";
 import { GlitchFx, LetterFx } from "@once-ui-system/core";
 import type { PlayerProfile } from "@/data/players";
 import { WeaponWheel } from "./WeaponWheel";
@@ -11,11 +10,6 @@ import styles from "./Roster.module.scss";
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 export function Roster({ players }: { players: PlayerProfile[] }) {
-  const roles = useMemo(
-    () => ["Tất cả", ...Array.from(new Set(players.map((p) => p.game.cs.role)))],
-    [players],
-  );
-  const [role, setRole] = useState(roles[0]);
   const [isOpen, setIsOpen] = useState(false);
   // Kept after closing so the dialog still has content while it animates out.
   const [view, setView] = useState<{
@@ -26,10 +20,6 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
     turn: number;
   } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  const visible = players
-    .map((p, i) => ({ player: p, index: i }))
-    .filter(({ player }) => role === roles[0] || player.game.cs.role === role);
 
   // Sync the native <dialog> with state (gives Esc, focus trap, top layer).
   useEffect(() => {
@@ -56,8 +46,7 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
 
   const step = (dir: 1 | -1) => {
     if (!view) return;
-    const pos = visible.findIndex((v) => v.index === view.index);
-    go(visible[(pos + dir + visible.length) % visible.length].index, dir);
+    go((view.index + dir + players.length) % players.length, dir);
   };
 
   const current = view ? players[view.index] : null;
@@ -65,31 +54,16 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.filters} role="tablist" aria-label="Lọc theo vai trò">
-        {roles.map((r) => (
-          <button
-            key={r}
-            type="button"
-            role="tab"
-            aria-selected={r === role}
-            className={classNames(styles.chip, r === role && styles.chipActive)}
-            onClick={() => setRole(r)}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
-
       <div className={styles.grid}>
-        {visible.map(({ player, index }, i) => (
+        {players.map((player, index) => (
           <button
-            key={`${role}-${player.name}`}
+            key={player.name}
             type="button"
             className={styles.card}
             style={
               {
                 "--tint": player.game.cs.color ?? undefined,
-                "--delay": `${i * 60}ms`,
+                "--delay": `${index * 60}ms`,
               } as React.CSSProperties
             }
             onClick={() => open(index)}
@@ -188,20 +162,23 @@ export function Roster({ players }: { players: PlayerProfile[] }) {
             {current.game.cs.weapons && (
               <WeaponWheel shares={current.game.cs.weapons} img={`/${current.img}`} />
             )}
-            {visible.length > 1 && (
-              <div className={styles.strip}>
-                {visible.map(({ player, index }, i) => (
+            {players.length > 1 && (
+              <div
+                className={styles.strip}
+                style={{ "--count": players.length } as React.CSSProperties}
+              >
+                {players.map((player, index) => (
                   <button
                     key={player.name}
                     type="button"
                     className={styles.thumb}
                     aria-label={player.name}
-                    aria-current={index === view.index}
-                    style={{ "--i": i } as React.CSSProperties}
                     title={player.name}
+                    aria-current={index === view.index}
+                    style={{ "--i": index } as React.CSSProperties}
                     onClick={() => go(index)}
                   >
-                    <Image src={`/${player.img}`} alt="" fill sizes="44px" />
+                    <Image src={`/${player.img}`} alt="" fill sizes="56px" />
                   </button>
                 ))}
               </div>
