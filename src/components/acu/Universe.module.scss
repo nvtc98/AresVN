@@ -1,0 +1,499 @@
+/* Màu lấy từ chính bức tranh: nền tối tím, hồng, tím, ngọc, cam. */
+.universe {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #05030a;
+  color: #fff;
+}
+
+/* tranh và lớp hành tinh cùng phủ kín màn hình, giữ tỉ lệ ảnh gốc */
+.art,
+.planets {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 100vh * 1472 / 704);
+  aspect-ratio: 1472 / 704;
+  translate: -50% -50%;
+}
+
+.art {
+  opacity: 0;
+  scale: 1.35;
+  transition:
+    scale 1.6s cubic-bezier(0.16, 0.8, 0.2, 1),
+    opacity 0.8s ease;
+
+  img,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  canvas[data-ready] {
+    opacity: 1;
+  }
+}
+
+.arrived .art {
+  opacity: 1;
+  scale: 1;
+}
+
+/* mở một mục: tiến lại gần hành tinh đó */
+.arrived.focused .art {
+  scale: 1.55;
+  transition-duration: 1s;
+}
+
+.planets {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease 0.5s;
+}
+
+.arrived .planets {
+  opacity: 1;
+}
+
+.focused .planets,
+.focused .title {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.3s;
+}
+
+.planet {
+  --color: #fff;
+  position: absolute;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  translate: var(--dx, 0px) var(--dy, 0px);
+
+  /* vòng sáng cho biết hành tinh bấm được */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--color);
+    box-shadow:
+      0 0 22px 2px var(--color),
+      inset 0 0 22px color-mix(in srgb, var(--color) 70%, transparent);
+    animation: breathe 3s ease-in-out infinite;
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    animation: none;
+    opacity: 1;
+    border-width: 2px;
+    box-shadow:
+      0 0 44px 6px var(--color),
+      inset 0 0 40px color-mix(in srgb, var(--color) 70%, transparent);
+  }
+
+  &:hover .label,
+  &:focus-visible .label {
+    background: var(--color);
+    color: #0b0413;
+    text-shadow: none;
+  }
+}
+
+nav .planet {
+  color: #fff;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+    scale: 1.06;
+  }
+}
+
+.label {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: clamp(12px, 1.15vw, 17px);
+  font-weight: 800;
+  text-shadow:
+    0 0 10px #000,
+    0 0 4px #000;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.above .label {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+
+/* tên phim như trên áp phích, đặt trên phần thân tối của nhân vật */
+.title {
+  position: absolute;
+  bottom: 4vh;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 94vw;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.8s;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(13px, 1.5vw, 22px);
+    font-weight: 600;
+    letter-spacing: 0.55em;
+    text-indent: 0.55em;
+    text-transform: uppercase;
+    text-shadow: 0 0 18px #000;
+
+    span {
+      display: block;
+      font-size: 4.2em;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-indent: 0.08em;
+      text-shadow: none;
+      background: linear-gradient(100deg, #7ff6ff, #fff 30%, #ff7ae0 65%, #ffb36b);
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px #b14cff99) drop-shadow(0 4px 2px #000);
+    }
+  }
+
+  p {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #d9cdf2;
+    text-shadow: 0 0 8px #000;
+  }
+}
+
+.arrived .title {
+  opacity: 1;
+}
+
+/* ---- khung nội dung ---- */
+
+.sheet {
+  --color: #ff5ad6;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(460px, 100vw);
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 2px solid var(--color);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(200deg, color-mix(in srgb, var(--color) 16%, #0a0614), #07040e 55%);
+  color: #fff;
+  box-shadow: 0 0 60px -10px var(--color);
+
+  &[open] {
+    animation: sheetIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &::backdrop {
+    background: #05030a40;
+  }
+}
+
+/* hành tinh ở nửa phải thì khung trượt ra từ bên trái để không che nó */
+.sheet.left {
+  inset: 0 auto 0 0;
+  border-left: 0;
+  border-right: 2px solid var(--color);
+
+  &[open] {
+    animation-name: sheetInLeft;
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sheetInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.sheetBody {
+  padding: 64px 32px 40px;
+
+  h2 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 28px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 16px;
+  }
+
+  img {
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color) 60%, transparent);
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--color);
+  }
+
+  li p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #e4dcf5;
+  }
+}
+
+.intro {
+  margin: 10px 0 0;
+  line-height: 1.6;
+  color: #b9aed4;
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff14;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sheetBody .wiki {
+  font-size: 14px;
+  color: var(--color);
+}
+
+/* ---- đoạn bay ---- */
+
+.warp {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  transition: opacity 0.8s ease;
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #05030a;
+  }
+
+  button {
+    position: absolute;
+    right: 24px;
+    bottom: calc(9vh + 16px);
+    padding: 8px 20px;
+    border: 1px solid #ffffff4d;
+    border-radius: 99px;
+    background: #00000080;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+}
+
+.arrived .warp {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* hai dải đen kiểu màn chiếu, rút đi khi tới nơi */
+.bars {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 9vh;
+    background: #000;
+    transition: translate 1s cubic-bezier(0.7, 0, 0.2, 1) 0.3s;
+  }
+
+  &::before {
+    top: 0;
+  }
+
+  &::after {
+    bottom: 0;
+  }
+}
+
+.arrived .bars::before {
+  translate: 0 -100%;
+}
+
+.arrived .bars::after {
+  translate: 0 100%;
+}
+
+/* màn dọc hoặc hẹp: tranh làm nền, menu thành lưới ở đáy như menu game */
+@media (max-width: 700px), (max-aspect-ratio: 4/3) {
+  /* tranh thấp hơn màn hình một chút: thấy trọn nhân vật, đỡ vỡ nét */
+  .art {
+    top: 40%;
+    width: max(100vw, 80vh * 1472 / 704);
+    mask-image: linear-gradient(#000 75%, transparent);
+  }
+
+  .planets {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: auto;
+    translate: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 58px;
+    gap: 10px;
+    padding: 110px 16px calc(20px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, #05030ae6 40%);
+  }
+
+  .planet {
+    position: static;
+    width: auto !important;
+    aspect-ratio: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--color) 70%, transparent);
+    background: color-mix(in srgb, var(--color) 16%, #07040ecc);
+    translate: none;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .label,
+  .above .label {
+    position: static;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    font-size: 13.5px;
+  }
+
+  /* ngay trên lưới menu: 3 hàng 58px + khe + lề đáy */
+  .title {
+    bottom: calc(234px + env(safe-area-inset-bottom));
+
+    h1 {
+      font-size: 12px;
+      letter-spacing: 0.4em;
+      text-indent: 0.4em;
+    }
+
+    p {
+      display: none;
+    }
+  }
+
+  .sheet,
+  .sheet.left {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: 78dvh;
+    border: 0;
+    border-top: 2px solid var(--color);
+
+    &[open] {
+      animation-name: sheetUp;
+    }
+  }
+
+  .sheetBody {
+    padding: 32px 22px 40px;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .planets,
+  .title,
+  .bars::before,
+  .bars::after {
+    transition: none;
+  }
+
+  .planet::before,
+  .sheet[open] {
+    animation: none;
+  }
+}

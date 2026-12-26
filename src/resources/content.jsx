@@ -306,6 +306,74 @@ const chronicle = {
   description: "Hành trình AresVN từ Genesis đến nay, kể như một thước phim",
 };
 
+// Trang /acu. Tóm lược từ AresVN Wiki (link ở `wiki`); `id` của mỗi mục là #anchor
+// và quyết định hành tinh nào trên tranh (src/components/acu/Universe.tsx).
+const acu = {
+  path: "/acu",
+  label: "ACU",
+  title: "AresVN Cinematic Universe",
+  description: "Vũ trụ điện ảnh do cộng đồng AresVN dựng nên",
+  wiki: "https://aresvn.miraheze.org/wiki/AresVN_Cinematic_Universe",
+  sections: [
+    {
+      id: "multiverse",
+      label: "Đa vũ trụ",
+      intro: "ACU là tấm gương của đời thực: người thật, chuyện thật được kể lại thành một thế giới chung.",
+      items: [
+        { name: "Mảnh ghép", text: "Mỗi hội nhóm, sự kiện, câu chuyện hay bản thể của thành viên là một mảnh của đa vũ trụ." },
+        { name: "Giao nhau", text: "Các vũ trụ có thể đứng riêng, giao thoa hoặc xung đột. Đặt cạnh nhau, chúng thành toàn cảnh hành trình của AresVN." },
+      ],
+    },
+    {
+      id: "layers",
+      label: "Ba tầng không gian",
+      intro: "Đi từ thực tại tới thuần tưởng tượng.",
+      items: [
+        { name: "Tầng Thực", text: "Đời thực, nơi người thật và sự kiện thật gặp nhau, chiến trường mà AresVN cùng nhau gắn bó." },
+        { name: "Tầng Bán Thực", text: "Đang được viết." },
+        { name: "Tầng ACU", text: "Đang được viết." },
+      ],
+    },
+    {
+      id: "factions",
+      label: "Bộ tộc và phe phái",
+      intro: "Những thế lực đang chia nhau vũ trụ.",
+      items: [
+        { name: "AresVN", img: "/images/logo/AresVN-logo.png", text: "Bộ tộc lấy tên từ thần thoại Hy Lạp, sở hữu một nền văn minh trù phú." },
+        { name: "Ngục Chúa Hải", img: "/images/relationships/g3esports.webp", text: "Vùng biển tối mù sương do Chúa Hải trị vì, nơi giam cổ linh và tà vật." },
+        { name: "Paragames", img: "/images/relationships/paragames.webp", text: "Thành phố công nghệ đi trước thực tại." },
+        { name: "The Eyes", img: "/images/relationships/theeyes.webp", text: "Bang hội bí ẩn, lãnh thổ dời theo kết giới. Chỉ khi mọi Đôi Mắt lộ diện mới lần ra Bang chủ." },
+        { name: "Afterschool Weather Club", img: "/images/relationships/afterschoolweatherclub.webp", text: "Câu lạc bộ kín tiếng nắm giữ những biến động bất thường. Họ thực sự là ai?" },
+        { name: "Nomads' Tavern", img: "/images/relationships/nomadstavern.webp", text: "Tửu quán không ai biết ở đâu, tương truyền là bến đỗ của con tàu xuyên không gian và thời gian." },
+        { name: "RinFarm", img: "/images/relationships/rinfarm.webp", text: "Bộ tộc chiến binh mạnh cả thể chất lẫn tinh thần, sống tự do phóng khoáng." },
+      ],
+    },
+    {
+      id: "places",
+      label: "Địa danh",
+      intro: "Di tích và vùng đất, kèm theo luật lệ lẫn lời nguyền.",
+      items: [
+        { name: "Vườn Địa Đàng Không Lời", text: "Đất sung túc, đầy tài nguyên, đi cùng một luật thiêng khắc nghiệt." },
+        { name: "The Dark Babel", text: "Tháp cấm dựng bằng cổ thuật để thống trị bầu trời. Phạm đại kỵ là diệt vong." },
+        { name: "Đường Hầm Đại Thế Giới", text: "Nằm sâu trong Vườn Địa Đàng, được đồn là lối đi tới mọi nơi trong ACU." },
+        { name: "Bò Tuôi", text: "Bộ tộc có quy luật lạ, trên mảnh đất mà ai lỡ đặt chân đều dính lời nguyền." },
+        { name: "Iceberg", text: "Phần nổi bình thường, phần chìm được cho là giấu những bí ẩn sâu nhất của nhân loại." },
+        { name: "The Eyes Of Wisdom", text: "Thánh địa của The Eyes, nơi trú ẩn và chia sẻ tri thức của các Đôi Mắt." },
+      ],
+    },
+    {
+      id: "figures",
+      label: "Nhân vật và bảo vật",
+      intro: "Kẻ giật dây, thánh vật và cổ thư.",
+      items: [
+        { name: "GARESTUS", text: "Mang danh “Kẻ Ăn Hành”. Sau vẻ tàn nhẫn có thể là thực thể tối cao đang thao túng vận mệnh vũ trụ." },
+        { name: "AresVN's Legacy", text: "Thánh vật tối cao chứa sức mạnh nguyên bản, biểu tượng của quyền lực và chính nghĩa." },
+        { name: "Aresvbrain", text: "Cổ thư ghi truyền thuyết và quái vật cổ đại. Mới giải mã được một phần về Vườn Địa Đàng Không Lời." },
+      ],
+    },
+  ],
+};
+
 const blog = {
   path: "/blog",
   label: "Bài viết",
@@ -541,6 +609,7 @@ export {
   home,
   about,
   chronicle,
+  acu,
   blog,
   work,
   members,

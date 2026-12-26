@@ -5,6 +5,7 @@ export {
   home,
   about,
   chronicle,
+  acu,
   blog,
   work,
   members,
