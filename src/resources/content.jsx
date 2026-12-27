@@ -294,7 +294,32 @@ const about = {
       id: "dormsday",
       title: "AresVN: DORM'sday",
       img: "/images/timeline/dormsday.webp",
-      text: "Cả team mở cuộc điều tra những hành tung bí ẩn của D O R M: luôn AFK round 1, chơi round 2 như round 1, và còn nhiều hơn thế nữa...",
+      text: 'Cả team mở cuộc điều tra những hành tung đáng ngờ của D O R M: luôn AFK round 1, chơi round 2 như round 1, đặc biệt là khả năng "cầm súng lục cứu cả round"...',
+    },
+    // Chưa diễn ra: ngày để dấu hỏi và không khai mốc trong cảnh, nên bộ đếm ngày
+    // không chạy vượt quá hiện tại. Tên đầy đủ sau dấu "—" và ba `marks` đều bắt
+    // đầu bằng A, cảnh dùng chung ba chữ A đó.
+    {
+      kind: "event",
+      date: "??.??.????",
+      id: "aaa",
+      title: "AAA — Afterschool Atlas Activation",
+      img: "/images/relationships/afterschool-weather-club.jpg",
+      text: "Sự kiện hứa hẹn mang tầm vóc triple-A.",
+      marks: [
+        {
+          name: "Ambassador",
+          text: "Afterschool Weather Club chính thức đặt lãnh sự quán trong AresVN.",
+        },
+        {
+          name: "Answer",
+          text: "env1 trả lời 1 trong 3 thắc mắc lớn của D O R M: khi nào mua máy mới. Đó cũng là mảnh ghép cuối cùng cho cuộc lột xác dàn PC của team.",
+        },
+        {
+          name: "Announcement",
+          text: "Câu trả lời ấy là ngòi nổ cho màn công bố nền tảng của Afterschool Weather Club, bởi chủ tịch sund0wn.",
+        },
+      ],
     },
   ],
 };
@@ -343,7 +368,7 @@ const acu = {
         { name: "Ngục Chúa Hải", img: "/images/relationships/g3esports.webp", text: "Vùng biển tối mù sương do Chúa Hải trị vì, nơi giam cổ linh và tà vật." },
         { name: "Paragames", img: "/images/relationships/paragames.webp", text: "Thành phố công nghệ đi trước thực tại." },
         { name: "The Eyes", img: "/images/relationships/theeyes.webp", text: "Bang hội bí ẩn, lãnh thổ dời theo kết giới. Chỉ khi mọi Đôi Mắt lộ diện mới lần ra Bang chủ." },
-        { name: "Afterschool Weather Club", img: "/images/relationships/afterschoolweatherclub.webp", text: "Câu lạc bộ kín tiếng nắm giữ những biến động bất thường. Họ thực sự là ai?" },
+        { name: "Afterschool Weather Club", img: "/images/relationships/afterschool-weather-club.webp", text: "Câu lạc bộ kín tiếng nắm giữ những biến động bất thường. Họ thực sự là ai?" },
         { name: "Nomads' Tavern", img: "/images/relationships/nomadstavern.webp", text: "Tửu quán không ai biết ở đâu, tương truyền là bến đỗ của con tàu xuyên không gian và thời gian." },
         { name: "RinFarm", img: "/images/relationships/rinfarm.webp", text: "Bộ tộc chiến binh mạnh cả thể chất lẫn tinh thần, sống tự do phóng khoáng." },
       ],
@@ -509,7 +534,7 @@ const relationships = [
     ],
   },
   {
-    img: "/images/relationships/afterschoolweatherclub.webp",
+    img: "/images/relationships/afterschool-weather-club.webp",
     name: "Afterschool Weather Club",
     relationship: "Đồng minh",
     descriptions: [

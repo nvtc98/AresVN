@@ -532,6 +532,96 @@ const SCENES: Record<string, SceneDef> = {
       });
     },
   },
+
+  // Ba dấu hỏi lật thành AAA (tầm vóc triple-A), rồi ba chữ A xếp dọc và đứng yên:
+  // phần đuôi chữ trượt ra thành tên gốc, thu về sau chữ A, rồi trượt ra thành ba dấu ấn.
+  aaa: {
+    length: 5,
+    rest: 0.95,
+    ownCaption: true,
+    render: ({ item }) => {
+      const origin = item.title.split(" — ")[1] ?? "";
+      const words = origin.split(" ");
+      return (
+        <>
+          <h2 className={styles.srOnly}>{item.title}</h2>
+          <div className={styles.mist} data-part="mist">
+            <Still item={item} />
+          </div>
+          <div className={styles.triple}>
+            <p className={styles.tripleHead} data-part="head">
+              <strong>{origin}.</strong> {item.text}
+            </p>
+            <ul>
+              {item.marks?.map((mark, i) => (
+                <li key={mark.name}>
+                  <h3 className={styles.srOnly}>{mark.name}</h3>
+                  <div className={styles.tripleWord} aria-hidden>
+                    <span className={styles.tripleLetter} data-part="letter">
+                      <span data-part="ask">?</span>
+                      <span data-part="a">{mark.name[0]}</span>
+                    </span>
+                    <span className={styles.tripleTails}>
+                      <span data-part="origin">{words[i]?.slice(1)}</span>
+                      <span data-part="name">{mark.name.slice(1)}</span>
+                    </span>
+                  </div>
+                  <p data-part="note">{mark.text.replaceAll("D O R M", "D\u00a0O\u00a0R\u00a0M")}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className={styles.tier} data-part="tier" aria-hidden>
+            {item.text}
+          </p>
+        </>
+      );
+    },
+    update: (root, p) => {
+      const { clientWidth: w, clientHeight: h } = root;
+      const down = ease(seg(p, 0.4, 0.52));
+      const letters = parts(root, "letter");
+      const big = Math.min(w * 0.34, h * 0.6);
+
+      const mist = part(root, "mist")!;
+      mist.style.opacity = String(seg(p, 0.1, 0.36));
+      mist.style.transform = `scale(${1.12 - p * 0.12})`;
+
+      letters.forEach((el, i) => {
+        // Từ hàng ngang giữa màn hình về đầu mỗi dòng.
+        const x = w / 2 + (i - 1) * big * 0.76 - (el.offsetLeft + el.offsetWidth / 2);
+        const y = h * 0.46 - (el.offsetTop + el.offsetHeight / 2);
+        const scale = 1 + (big / el.offsetHeight - 1) * (1 - down);
+        el.style.transform = `translate(${x * (1 - down)}px, ${y * (1 - down)}px) scale(${scale})`;
+
+        const turn = ease(seg(p, 0.13 + i * 0.05, 0.21 + i * 0.05));
+        const [ask, a] = [part(el, "ask")!, part(el, "a")!];
+        ask.style.transform = `rotateY(${Math.min(turn, 0.5) * 180}deg)`;
+        a.style.transform = `rotateY(${Math.max(turn, 0.5) * 180 - 180}deg)`;
+        ask.style.visibility = turn < 0.5 ? "inherit" : "hidden";
+        a.style.visibility = turn < 0.5 ? "hidden" : "inherit";
+      });
+
+      part(root, "tier")!.style.opacity = String(seg(p, 0.3, 0.34) * (1 - seg(p, 0.39, 0.42)));
+      part(root, "head")!.style.opacity = String(seg(p, 0.86, 0.92));
+
+      // Đuôi chữ trượt ra từ sau chữ A: 0 là thu hết, 1 là hiện đủ.
+      const slide = (el: HTMLElement, t: number) => {
+        const hidden = (1 - t) * 100;
+        el.style.transform = `translateX(${-hidden}%)`;
+        el.style.clipPath = `inset(-20% -5% -20% ${hidden}%)`;
+        el.style.visibility = t > 0 ? "inherit" : "hidden";
+      };
+      const names = parts(root, "name");
+      const notes = parts(root, "note");
+      parts(root, "origin").forEach((el, i) => {
+        const back = 0.66 + i * 0.06;
+        slide(el, ease(seg(p, 0.5 + i * 0.02, 0.57 + i * 0.02)) * (1 - ease(seg(p, back, back + 0.05))));
+        slide(names[i], ease(seg(p, back + 0.05, back + 0.11)));
+        notes[i].style.opacity = String(seg(p, back + 0.09, back + 0.13));
+      });
+    },
+  },
 };
 
 /** Sự kiện chưa có cảnh riêng: chỉ hiện ảnh (nếu có) và phụ đề. */

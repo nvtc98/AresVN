@@ -18,6 +18,8 @@ export interface TimelineItem {
   title: string;
   text: string;
   img?: string;
+  /** Các dấu ấn của sự kiện, cảnh riêng của sự kiện tự trình bày. */
+  marks?: { name: string; text: string }[];
 }
 
 // Mỗi giai đoạn một màu, đi vòng theo palette sẵn có của site.

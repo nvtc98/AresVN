@@ -685,3 +685,116 @@
     font-size: 19px;
   }
 }
+
+/* ---------- AAA ---------- */
+
+.mist {
+  position: absolute;
+  inset: 0;
+
+  img {
+    object-position: 76% 50%;
+    filter: brightness(0.6);
+  }
+
+  /* Hai nhân vật đứng bên phải; nửa trái tối hơn để đọc được chữ. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.66) 55%, transparent);
+  }
+}
+
+.triple {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4svh;
+  padding: 0 6vw;
+
+  ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr; /* ba chữ A cách đều dù mô tả dài ngắn khác nhau */
+    gap: 2.4svh;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  p {
+    max-width: 62ch;
+    margin: 0;
+    font-size: clamp(15px, 1.3vw, 19px);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+}
+
+.tripleWord {
+  display: flex;
+  font-family: var(--font-heading), sans-serif;
+  font-size: min(10.4vw, 11.5svh); /* vừa bề ngang cho "Announcement" trên điện thoại */
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+/* Không đặt position ở đây hay ở dòng chứa nó: cảnh đo offsetLeft/Top theo .triple. */
+.tripleLetter {
+  display: grid;
+  z-index: 1;
+  color: var(--c);
+
+  > span {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+}
+
+.tripleTails {
+  display: grid;
+
+  > span {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+}
+
+@media (max-height: 680px) {
+  .triple {
+    gap: 2svh;
+
+    ul {
+      gap: 1svh;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+  }
+
+  .tripleWord {
+    font-size: min(10.4vw, 10svh);
+  }
+}
+
+.tier {
+  position: absolute;
+  inset: auto 6vw 9svh;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .mist::after {
+    background: rgba(0, 0, 0, 0.72);
+  }
+}

@@ -120,10 +120,15 @@ export function Film({ title, items, cast }: FilmProps) {
       if (when) {
         const t = clamp(progress[k] / TRAVEL);
         const from = days[Math.max(0, k - 1)];
-        const running = t < 1 && from !== days[k] && !reduced.matches;
-        when.textContent = running
-          ? showDay(from + (days[k] - from) * (1 - (1 - t) ** 3))
-          : scenes[k].date;
+        // Ngày bí ẩn: mốc trước bị thay dần bằng dấu hỏi thay vì chạy tới mốc mới.
+        const secret = scenes[k].date.startsWith("?");
+        const running = t < 1 && (secret || from !== days[k]) && !reduced.matches;
+        const hidden = Math.floor(t * scenes[k].date.length);
+        when.textContent = !running
+          ? scenes[k].date
+          : secret
+            ? scenes[k].date.slice(0, hidden) + showDay(from).slice(hidden)
+            : showDay(from + (days[k] - from) * (1 - (1 - t) ** 3));
         when.dataset.running = String(running);
         when.style.setProperty("--c", scenes[k].color);
       }
