@@ -426,6 +426,14 @@
         height: 100%;
         border: 0;
       }
+      .pv-time {
+        margin-top: 10px;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .pv-time b {
+        font-size: 20px;
+      }
       .pv-tools {
         display: flex;
         align-items: center;
@@ -634,6 +642,9 @@
         <button class="ib" id="pvClose" title="Đóng (Esc)" aria-label="Đóng">✕</button>
       </div>
       <div class="pv-ratio" id="pvPlayer"></div>
+      <div class="pv-time" id="pvTime" title="Số giây tính từ mốc bắt đầu, dùng để điền ô Lặp (giây)" hidden>
+        Giây thứ <b id="pvSec"></b><span class="muted" id="pvAt"></span>
+      </div>
       <div class="pv-tools">
         <button class="btn sm" id="pvReplay">↺ Từ đầu</button>
         <button class="btn sm" id="pvTail">⏭ 2s cuối</button>
@@ -1352,9 +1363,18 @@
         });
         pvTimer = setInterval(() => {
           try {
+            showPreviewTime(pvPlayer.getCurrentTime());
             if (pvClip.d && pvPlayer.getCurrentTime() >= pvEnd()) previewReplay();
           } catch (e) {}
         }, 200);
+      }
+
+      // So giay da phat tinh tu moc bat dau = so can dien vao o "Lap (giay)"
+      function showPreviewTime(t) {
+        if (typeof t !== "number") return;
+        $("pvSec").textContent = (t - pvClip.s).toFixed(1);
+        $("pvAt").textContent = `${pvClip.d ? " / " + pvClip.d : ""} · mốc ${hms(Math.floor(t))}`;
+        $("pvTime").hidden = false;
       }
 
       function previewIframe() {
@@ -1393,6 +1413,7 @@
         pvClip = null;
         $("pvPlayer").innerHTML = ""; // xoa iframe -> dung tieng ngay
         $("pv").hidden = true;
+        $("pvTime").hidden = true;
         document.body.classList.remove("pv-open");
       }
 
