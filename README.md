@@ -24,7 +24,7 @@ Trang vote độ buồn cười các cảnh stream. Danh sách đợt, cảnh v�
 
 Tìm câu nói trong transcript các stream, nhảy thẳng tới giây đó: **https://aresvn.vercel.app/search** (`public/search.html`).
 
-- Dữ liệu nằm trong một Google Sheet riêng, tìm bằng Apps Script `tra_cuu.gs`. Code script và công cụ đẩy dữ liệu (`sync_sheet.py`) ở repo `miscellaneous/ytk` (README mục 9).
+- Dữ liệu nằm trong một Google Sheet riêng, tìm bằng Apps Script `tra_cuu.gs`. Code script và công cụ đẩy dữ liệu (`sync_sheet.py`) ở repo `miscellaneous/ytk` (README mục 9). Repo đó tự đẩy transcript mới lên Sheet sau mỗi lần `ytk.py fetch`; bên này không phải làm gì.
 - URL `/exec` của script đó nằm ở `SCRIPT_URL` trong `public/search.html`.
 
 <!-- ![Magic Portfolio](https://demo.magic-portfolio.com/images/og/home.jpg) -->
