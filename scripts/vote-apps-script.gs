@@ -68,7 +68,7 @@ function doGet(e) {
       case "round": {
         const R = findRound(p.slug);
         if (!R || R.status === "draft") return json({ ok: false, error: "not_found" });
-        return json({ ok: true, round: R });
+        return json({ ok: true, round: publicRound(R) });
       }
       case "results":
         return json({ ok: false, error: "admin_only" }); // ket qua chi admin xem (POST admin.results)
@@ -238,6 +238,11 @@ function publicRounds() {
     .rounds.filter((R) => R.status === "open")
     .map((R) => ({ slug: R.slug, title: R.title, status: R.status, created: R.created, clips: R.clips.length }))
     .sort((a, b) => String(b.created).localeCompare(String(a.created)));
+}
+
+// Mot dot cho nguoi vote: bo ghi chu (chi admin thay)
+function publicRound(R) {
+  return Object.assign({}, R, { clips: R.clips.map((c) => ({ id: c.id, v: c.v, s: c.s, d: c.d })) });
 }
 
 // Chi goi tu admin.results (da kiem mat khau)

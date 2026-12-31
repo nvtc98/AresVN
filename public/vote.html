@@ -673,7 +673,9 @@
         return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
       }
       const watchUrl = (c) => `https://youtu.be/${c.v}?t=${c.s}`;
-      const clipName = (c, i) => c.note || `Cảnh ${i + 1}`;
+      const clipName = (i) => `Cảnh ${i + 1}`;
+      // Ghi chu la rieng cua admin: chi dung o trang ket qua, khong hien khi vote
+      const adminClipName = (c, i) => c.note || clipName(i);
       const voteUrl = () => `/vote/${encodeURIComponent(slug)}`;
       const scoreAt = (i) => (st && round.clips[i] ? st.scores[round.clips[i].id] || 0 : 0);
 
@@ -774,7 +776,7 @@
             onReady: (e) => {
               const p = e.target;
               try {
-                p.getIframe().title = c.note || "Video";
+                p.getIframe().title = "Video";
               } catch (x) {}
               // Tu phat CO TIENG (nguoi xem vua bam nut nen trinh duyet cho phep).
               // Khong tu tat tieng: neu trinh duyet chan thi nguoi xem bam Play.
@@ -807,7 +809,7 @@
         f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
         f.allowFullscreen = true;
         f.referrerPolicy = "strict-origin-when-cross-origin";
-        f.title = c.note || "Video";
+        f.title = "Video";
         $("player").innerHTML = "";
         $("player").appendChild(f);
       }
@@ -973,7 +975,7 @@
         const c = round.clips[i],
           n = round.clips.length;
         $("hdrStep").textContent = `${i + 1}/${n}`;
-        $("clipNote").textContent = clipName(c, i);
+        $("clipNote").textContent = clipName(i);
         $("clipTime").textContent = c.d ? `${hms(c.s)} → ${hms(c.s + c.d)} · tự lặp` : "Mốc " + hms(c.s);
         $("clipLink").href = watchUrl(c);
         $("btnReplay").hidden = !c.d;
@@ -1022,7 +1024,7 @@
           b.className = "rv" + (s ? "" : " miss");
           b.innerHTML = `<span class="num"></span><span class="rv-t"><b></b><span></span></span><span class="rv-e emo"></span>`;
           b.querySelector(".num").textContent = i + 1;
-          b.querySelector(".rv-t b").textContent = clipName(c, i);
+          b.querySelector(".rv-t b").textContent = clipName(i);
           b.querySelector(".rv-t span").textContent = "Mốc " + hms(c.s);
           b.querySelector(".rv-e").textContent = s ? SCALE[s - 1].e : "Chưa chọn";
           if (s) b.setAttribute("aria-label", `Cảnh ${i + 1}: ${SCALE[s - 1].label}. Bấm để sửa`);
@@ -1207,10 +1209,10 @@
           pl.classList.toggle("emo", !!medal);
           const a = el.querySelector(".thumb");
           a.href = watchUrl(row.c);
-          a.setAttribute("aria-label", `Mở ${clipName(row.c, row.i)} trên YouTube`);
+          a.setAttribute("aria-label", `Mở ${adminClipName(row.c, row.i)} trên YouTube`);
           el.querySelector("img").src = `https://i.ytimg.com/vi/${row.c.v}/mqdefault.jpg`;
           el.querySelector(".thumb span").textContent = hms(row.c.s);
-          el.querySelector(".rk-name").textContent = clipName(row.c, row.i);
+          el.querySelector(".rk-name").textContent = adminClipName(row.c, row.i);
           el.querySelector(".rk-emo").textContent = row.n ? SCALE[Math.round(row.avg) - 1].e : "";
           el.querySelector(".rk-score b").textContent = row.n ? row.avg.toFixed(2) : "Chưa có vote";
           el.querySelector(".rk-n").textContent = row.n ? ` · ${row.n} vote` : "";
