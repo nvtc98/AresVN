@@ -652,6 +652,11 @@
                   <button data-v="open" role="radio"><b>🟢 Đang mở</b><span>Mọi người vote được</span></button>
                   <button data-v="closed" role="radio"><b>🔒 Đã đóng</b><span>Chỉ xem kết quả</span></button>
                 </div>
+                <div id="videoBox" hidden>
+                  <label class="f" for="fVideo">Link video kết quả</label>
+                  <input id="fVideo" type="text" inputmode="url" maxlength="500" autocapitalize="off" spellcheck="false" placeholder="https://youtu.be/…" />
+                  <div class="hint" id="videoHint"></div>
+                </div>
                 <div class="links" id="edLinks"></div>
                 <div class="meta" id="edMeta"></div>
               </div>
@@ -722,6 +727,7 @@
         bad_slug: "Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (tối đa 40 ký tự), không được là “admin” hay “results”.",
         slug_taken: "Đường dẫn này đã có đợt khác dùng.",
         no_title: "Cần nhập tên đợt.",
+        bad_video: "Link video kết quả không hợp lệ: cần link bắt đầu bằng https://",
         busy: "Máy chủ đang bận, thử lại sau vài giây.",
         not_found: "Đợt này không còn trong Sheet (có thể đã bị xóa). Bấm Tải lại từ Sheet.",
         network: "Không kết nối được Apps Script. Kiểm tra mạng rồi thử lại.",
@@ -825,6 +831,7 @@
               slug: R.slug,
               title: R.title,
               status: R.status,
+              video: R.video || "",
               clips: R.clips.map((c) => [c.id || "", c.v, c.s, c.d, c.note, !!c.bad]),
             })
           : "";
@@ -922,7 +929,7 @@
 
       function newRound() {
         if (dirty() && !confirm("Có thay đổi chưa lưu sẽ bị bỏ. Tạo đợt mới?")) return;
-        cur = { oldSlug: null, slug: "", title: "", status: "draft", r: "", voters: 0, stats: {}, clips: [] };
+        cur = { oldSlug: null, slug: "", title: "", status: "draft", video: "", r: "", voters: 0, stats: {}, clips: [] };
         saved = snapshot(cur);
         slugTouched = false;
         renderEditor();
@@ -952,6 +959,7 @@
         $("fTitle").value = cur.title;
         $("fSlug").value = cur.slug;
         $("slugPrefix").textContent = location.host + "/vote/";
+        $("fVideo").value = cur.video || "";
         $("dangerZone").hidden = !cur.oldSlug;
         renderStatus();
         renderMeta();
@@ -964,6 +972,20 @@
           b.classList.toggle("on", on);
           b.setAttribute("aria-checked", on ? "true" : "false");
         });
+        $("videoBox").hidden = cur.status !== "closed";
+        renderVideoHint();
+      }
+
+      // Link video ket qua: chi nhan http(s)
+      const videoOk = (s) => /^https?:\/\/[^\s"'<>]+$/i.test(s);
+      function renderVideoHint() {
+        const bad = !!cur.video && !videoOk(cur.video);
+        $("videoHint").textContent = bad
+          ? ERRORS.bad_video
+          : cur.video
+            ? "Đợt này sẽ có nút “Xem kết quả” ở trang /vote, bấm vào mở link trên."
+            : "Tùy chọn. Để trống thì trang /vote chỉ hiện “Đã đóng”.";
+        $("videoHint").className = "hint" + (bad ? " err" : "");
       }
 
       function renderMeta() {
@@ -1320,6 +1342,10 @@
         if (!cur.title) return updateSaveBar(ERRORS.no_title, true);
         if (!slugOk(cur.slug)) return updateSaveBar(ERRORS.bad_slug, true);
         if (rounds.some((R) => R.slug === cur.slug && R.slug !== cur.oldSlug)) return updateSaveBar(ERRORS.slug_taken, true);
+        if (cur.video && !videoOk(cur.video)) {
+          if (cur.status === "closed") return updateSaveBar(ERRORS.bad_video, true);
+          cur.video = $("fVideo").value = ""; // o nhap dang an, khong chan viec luu
+        }
         const bi = cur.clips.findIndex((c) => c.bad);
         if (bi >= 0) return updateSaveBar(`Cảnh ${bi + 1}: link không hợp lệ.`, true);
         busy = true;
@@ -1331,6 +1357,7 @@
             slug: cur.slug,
             title: cur.title,
             status: cur.status,
+            video: cur.video || "",
             clips: cur.clips.map((c) => ({ id: c.id, v: c.v, s: c.s, d: c.d, note: c.note })),
           },
         });
@@ -1584,6 +1611,12 @@
           changed();
         })
       );
+      $("fVideo").addEventListener("input", () => {
+        const s = $("fVideo").value.trim();
+        cur.video = s && !/^[a-z][a-z0-9+.-]*:/i.test(s) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(s) ? "https://" + s : s; // dan thieu https://
+        renderVideoHint();
+        changed();
+      });
       $("btnAdd").addEventListener("click", addClips);
       $("btnSave").addEventListener("click", save);
       $("btnRevert").addEventListener("click", revert);

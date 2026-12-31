@@ -867,14 +867,20 @@
         list.forEach((R) => {
           const el = document.createElement("div");
           const open = R.status === "open";
-          el.className = "rd" + (open ? "" : " closed");
+          const video = !open && /^https?:\/\//i.test(R.video || "") ? R.video : ""; // admin gan link video ket qua
+          el.className = "rd" + (open || video ? "" : " closed");
           el.innerHTML =
             `<div class="rd-t"><b></b><div></div></div><div class="rd-a">` +
-            (open ? `<a class="btn primary">Vote</a>` : `<button class="btn" disabled>Đã đóng</button>`) +
+            (open
+              ? `<a class="btn primary">Vote</a>`
+              : video
+                ? `<a class="btn" target="_blank" rel="noopener noreferrer">▶ Xem kết quả</a>`
+                : `<button class="btn" disabled>Đã đóng</button>`) +
             `</div>`;
           el.querySelector("b").textContent = R.title;
-          el.querySelector(".rd-t div").textContent = `${R.clips} cảnh`;
-          if (open) el.querySelector(".rd-a a").href = "/vote/" + encodeURIComponent(R.slug);
+          el.querySelector(".rd-t div").textContent = `${R.clips} cảnh` + (video ? " · Đã đóng" : "");
+          const link = el.querySelector(".rd-a a");
+          if (link) link.href = video || "/vote/" + encodeURIComponent(R.slug);
           box.appendChild(el);
         });
       }

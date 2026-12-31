@@ -13,6 +13,7 @@
  * CAC TAB TRONG SHEET (tu tao khi can):
  * - Rounds   : moi dong 1 dot vote. Slug = duong dan /vote/<slug>.
  *              Trang thai: "Nhap" (chua ai vao duoc), "Dang mo", "Da dong" (chi xem ket qua).
+ *              Video ket qua: link hien o nut "Xem ket qua" cua dot da dong (de trong cung duoc).
  * - Clips    : moi dong 1 canh. Sua link / thu tu / giay lap / ghi chu truc tiep o day cung duoc.
  *              Ma canh de trong thi he thong tu dung ma theo link.
  * - Votes    : moi dong 1 lua chon cua 1 nguoi cho 1 canh. Khong nen sua tay.
@@ -28,7 +29,7 @@ const T_ROUNDS = "Rounds";
 const T_CLIPS = "Clips";
 const T_VOTES = "Votes";
 const T_SUMMARY = "Tong hop";
-const ROUND_HEAD = ["Slug", "Mã đợt", "Tên đợt", "Trạng thái", "Ngày tạo"];
+const ROUND_HEAD = ["Slug", "Mã đợt", "Tên đợt", "Trạng thái", "Ngày tạo", "Video kết quả"];
 const CLIP_HEAD = ["Slug", "Thứ tự", "Mã cảnh", "Link", "Giây lặp", "Ghi chú"];
 const VOTE_HEAD = [
   "Thời gian", "Mã đợt", "Tên đợt", "Người vote", "Mã người vote", "Cảnh",
@@ -136,6 +137,7 @@ function loadData() {
       title: String(r[2]).trim() || normSlug(r[0]),
       status: statusCode(r[3]),
       created: fmtDate(r[4]),
+      video: videoUrl(r[5]),
     }));
 
   const clips = {};
@@ -237,13 +239,18 @@ function clipStats(R, agg) {
 function publicRounds() {
   return loadData()
     .rounds.filter((R) => R.status !== "draft")
-    .map((R) => ({ slug: R.slug, title: R.title, status: R.status, created: R.created, clips: R.clips.length }))
+    .map((R) => ({ slug: R.slug, title: R.title, status: R.status, created: R.created, clips: R.clips.length, video: publicVideo(R) }))
     .sort((a, b) => (b.status === "open") - (a.status === "open") || String(b.created).localeCompare(String(a.created)));
+}
+
+// Video ket qua chi cong khai khi dot da dong
+function publicVideo(R) {
+  return R.status === "closed" ? R.video || "" : "";
 }
 
 // Mot dot cho nguoi vote: bo ghi chu (chi admin thay)
 function publicRound(R) {
-  return Object.assign({}, R, { clips: R.clips.map((c) => ({ id: c.id, v: c.v, s: c.s, d: c.d })) });
+  return Object.assign({}, R, { video: publicVideo(R), clips: R.clips.map((c) => ({ id: c.id, v: c.v, s: c.s, d: c.d })) });
 }
 
 // Chi goi tu admin.results (da kiem mat khau)
@@ -328,6 +335,9 @@ function adminSave(inp) {
   if (!title) return { ok: false, error: "no_title" };
   const status = STATUS_LABEL[inp.status] ? inp.status : "draft";
 
+  const video = videoUrl(inp.video);
+  if (String(inp.video || "").trim() && !video) return { ok: false, error: "bad_video" };
+
   const clipsIn = Array.isArray(inp.clips) ? inp.clips.slice(0, 200) : [];
   const clips = [];
   const seen = {};
@@ -358,10 +368,11 @@ function adminSave(inp) {
     if (oldSlug && iOld < 0) return { ok: false, error: "not_found" };
     if (iNew >= 0 && iNew !== iOld) return { ok: false, error: "slug_taken" };
 
-    const row = [slug, "", clean(title, 100), STATUS_LABEL[status], new Date()];
+    const row = [slug, "", clean(title, 100), STATUS_LABEL[status], new Date(), video];
     if (iOld >= 0) {
       row[1] = String(rrows[iOld][1]).trim() || oldSlug; // giu ma dot -> giu phieu cu
       row[4] = rrows[iOld][4] || new Date();
+      if (inp.video === undefined) row[5] = rrows[iOld][5]; // trang admin ban cu: giu link dang co
       rrows[iOld] = row;
     } else {
       row[1] = newRoundId();
@@ -459,7 +470,7 @@ function seedOnce() {
     tab(T_VOTES, VOTE_HEAD);
     if (rsh.getLastRow() < 2 && SEED) {
       rsh.getRange(2, 1, 1, ROUND_HEAD.length).setValues([
-        [SEED.slug, SEED.r, SEED.title, STATUS_LABEL[SEED.status], new Date()],
+        [SEED.slug, SEED.r, SEED.title, STATUS_LABEL[SEED.status], new Date(), ""],
       ]);
       const rows = SEED.clips.map((x, i) => {
         const p = parseYt(x[0]);
@@ -561,6 +572,12 @@ function clean(v, max) {
   let s = String(v == null ? "" : v).slice(0, max);
   if (/^[=+\-@]/.test(s)) s = "'" + s;
   return s;
+}
+
+// Chi nhan link http(s), con lai coi nhu khong co
+function videoUrl(v) {
+  const s = String(v == null ? "" : v).trim();
+  return s.length <= 500 && /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : "";
 }
 
 function errText(err) {
