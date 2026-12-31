@@ -215,24 +215,73 @@
       .clip.bad {
         border-color: var(--err);
       }
-      .clip.dragging {
-        opacity: 0.4;
+      .cmini {
+        display: none;
       }
-      .clip.drop-before::before,
-      .clip.drop-after::after {
-        content: "";
-        position: absolute;
-        left: 8px;
-        right: 8px;
-        height: 3px;
-        border-radius: 3px;
-        background: var(--accent);
+      /* Dang keo: moi canh thu lai con mot dong, cao bang nhau */
+      body.sorting {
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: grabbing;
+        overflow-anchor: none;
       }
-      .clip.drop-before::before {
-        top: -6px;
+      body.sorting main.wide {
+        padding-bottom: 100vh; /* du cho de canh dang keo van nam duoi con tro */
       }
-      .clip.drop-after::after {
-        bottom: -6px;
+      body.sorting .clip {
+        display: flex;
+        align-items: center;
+        height: 52px;
+        padding: 0 10px;
+        transition: transform 0.15s;
+      }
+      body.sorting .clip > .cf,
+      body.sorting .clip > .cbtn,
+      body.sorting .clip .thumb span {
+        display: none;
+      }
+      body.sorting .clip .num {
+        display: flex;
+        flex: none;
+        margin: 0;
+      }
+      body.sorting .clip .thumb {
+        flex: none;
+        width: 64px;
+        border-radius: 6px;
+      }
+      body.sorting .cmini {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      body.sorting .handle {
+        cursor: grabbing;
+      }
+      body.sorting .clip.dragging {
+        z-index: 2;
+        border-color: var(--accent);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        transition: none;
+      }
+      .clip.dropped {
+        animation: dropped 1.2s;
+      }
+      @keyframes dropped {
+        from {
+          border-color: var(--accent);
+          background: var(--accent-soft);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body.sorting .clip {
+          transition: none;
+        }
       }
       .handle {
         cursor: grab;
@@ -972,7 +1021,6 @@
       }
 
       // ---- Cac canh ----
-      let dragFrom = null;
       function renderClips() {
         syncPreview();
         const box = $("clipList");
@@ -992,6 +1040,7 @@
           <button class="handle" title="Kéo để đổi thứ tự" aria-label="Kéo để đổi thứ tự">⋮⋮</button>
           <span class="num"></span>
           <a class="thumb" target="_blank" rel="noopener noreferrer" title="Mở trên YouTube"><img alt="" loading="lazy"><span></span></a>
+          <span class="cmini"></span>
           <div class="cf">
             <input class="cLink" type="text" spellcheck="false" placeholder="Link YouTube" aria-label="Link YouTube">
             <div class="cf-row">
@@ -1093,10 +1142,9 @@
           changed();
         });
 
-        // Keo tha (may tinh). Dien thoai dung nut len/xuong.
+        // Keo tha bang chuot hoac ngon tay
         const handle = row.querySelector(".handle");
-        handle.addEventListener("pointerdown", () => (row.draggable = true));
-        handle.addEventListener("pointerup", () => (row.draggable = false));
+        handle.addEventListener("pointerdown", (e) => startSort(e, handle, row, i));
         handle.addEventListener("keydown", (e) => {
           if (e.key === "ArrowUp" && i > 0) {
             e.preventDefault();
@@ -1106,41 +1154,111 @@
             move(i, i + 1, true);
           }
         });
-        row.addEventListener("dragstart", (e) => {
-          dragFrom = i;
-          row.classList.add("dragging");
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", String(i));
-        });
-        row.addEventListener("dragend", () => {
-          row.draggable = false;
-          row.classList.remove("dragging");
-          clearDropMarks();
-          dragFrom = null;
-        });
-        row.addEventListener("dragover", (e) => {
-          if (dragFrom === null) return;
-          e.preventDefault();
-          const r = row.getBoundingClientRect();
-          const after = e.clientY > r.top + r.height / 2;
-          clearDropMarks();
-          row.classList.add(after ? "drop-after" : "drop-before");
-        });
-        row.addEventListener("drop", (e) => {
-          e.preventDefault();
-          if (dragFrom === null) return;
-          const r = row.getBoundingClientRect();
-          let to = i + (e.clientY > r.top + r.height / 2 ? 1 : 0);
-          if (dragFrom < to) to--;
-          const from = dragFrom;
-          dragFrom = null;
-          clearDropMarks();
-          move(from, to);
-        });
         return row;
       }
-      function clearDropMarks() {
-        document.querySelectorAll(".drop-before,.drop-after").forEach((el) => el.classList.remove("drop-before", "drop-after"));
+
+      // ---- Keo de doi thu tu ----
+      // Khi keo, cac canh thu lai con mot dong (body.sorting) va trang tu cuon khi toi gan mep.
+      // Khong doi DOM trong luc keo: chi dich chuyen bang transform, tha ra moi doi that.
+      let sorting = false;
+      function startSort(e, handle, row, from) {
+        if (e.button !== 0 || sorting || cur.clips.length < 2) return;
+        const list = $("clipList"),
+          rows = [...list.children],
+          y0 = e.clientY;
+        let y = y0,
+          to = from,
+          step = 0,
+          raf = 0,
+          last = 0,
+          active = false;
+        sorting = true;
+        handle.setPointerCapture(e.pointerId); // van nhan su kien khi di qua khung video
+
+        // Cuon de giua dong nam ngay duoi con tro
+        const alignTo = (el) => {
+          const r = el.getBoundingClientRect();
+          window.scrollBy({ top: r.top + Math.min(r.height / 2, 60) - y, behavior: "instant" });
+        };
+        const begin = () => {
+          active = true;
+          rows.forEach((el, k) => {
+            const c = cur.clips[k];
+            el.querySelector(".cmini").textContent = `${c.note || "Cảnh " + (k + 1)} · ${hms(c.s)}${c.d ? " +" + c.d + "s" : ""}`;
+          });
+          document.body.classList.add("sorting");
+          row.classList.add("dragging");
+          step = rows[1].offsetTop - rows[0].offsetTop;
+          alignTo(row);
+          raf = requestAnimationFrame(frame);
+        };
+        const paint = () => {
+          const top = list.getBoundingClientRect().top,
+            half = row.offsetHeight / 2,
+            max = step * (rows.length - 1);
+          const pos = Math.min(max, Math.max(0, y - top - half)); // vi tri dong dang keo trong danh sach
+          to = Math.round(pos / step);
+          rows.forEach((el, k) => {
+            let d = 0;
+            if (k === from) d = pos - from * step;
+            else if (k > from && k <= to) d = -step;
+            else if (k < from && k >= to) d = step;
+            el.style.transform = d ? `translateY(${d}px)` : "";
+          });
+        };
+        const frame = (now) => {
+          const dt = Math.min(0.05, (now - last) / 1000 || 0); // giay, de toc do khong tuy man hinh 60 / 120 Hz
+          last = now;
+          if (!row.isConnected) return finish(false); // danh sach vua duoc ve lai
+          // Cang gan mep cang cuon nhanh; dung khi da thay het dau / cuoi danh sach
+          const r = list.getBoundingClientRect(),
+            topEdge = 130,
+            botEdge = window.innerHeight - 130;
+          if (y < topEdge && r.top < 90) window.scrollBy({ top: -dt * Math.min(1400, (topEdge - y) * 14), behavior: "instant" });
+          else if (y > botEdge && r.bottom > window.innerHeight - 90) window.scrollBy({ top: dt * Math.min(1400, (y - botEdge) * 14), behavior: "instant" });
+          paint();
+          raf = requestAnimationFrame(frame);
+        };
+        const onMove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          y = ev.clientY;
+          if (!active && Math.abs(y - y0) > 4) begin();
+        };
+        const onUp = (ev) => {
+          if (ev.pointerId === e.pointerId) finish(true);
+        };
+        const onCancel = (ev) => {
+          if (ev.pointerId === e.pointerId) finish(false);
+        };
+        const onKey = (ev) => {
+          if (ev.key !== "Escape" || !active) return;
+          ev.stopImmediatePropagation(); // Esc luc nay la huy keo, khong dong khung xem thu
+          finish(false);
+        };
+        const finish = (drop) => {
+          cancelAnimationFrame(raf);
+          handle.removeEventListener("pointermove", onMove);
+          handle.removeEventListener("pointerup", onUp);
+          handle.removeEventListener("pointercancel", onCancel);
+          document.removeEventListener("keydown", onKey, true);
+          sorting = false;
+          if (!active) return;
+          if (drop && row.isConnected) paint();
+          else to = from;
+          rows.forEach((el) => (el.style.transform = ""));
+          row.classList.remove("dragging");
+          document.body.classList.remove("sorting");
+          if (!row.isConnected) return;
+          move(from, to);
+          const el = list.children[to];
+          y = Math.max(130, Math.min(window.innerHeight - 220, y));
+          alignTo(el); // mo rong lai ma canh vua tha van o cho con tro
+          if (to !== from) el.classList.add("dropped");
+        };
+        handle.addEventListener("pointermove", onMove);
+        handle.addEventListener("pointerup", onUp);
+        handle.addEventListener("pointercancel", onCancel);
+        document.addEventListener("keydown", onKey, true);
       }
       function move(from, to, keepFocus) {
         if (from === to || to < 0 || to >= cur.clips.length) return;
