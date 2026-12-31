@@ -14,12 +14,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AresVN" />
     <meta property="og:title" content="Tra cứu stream" />
-    <meta property="og:description" content="Tìm câu nói trong các stream AresVN, nhảy thẳng tới giây đó." />
+    <meta property="og:description" content="Tìm câu nói và mô tả video trong các stream AresVN, nhảy thẳng tới giây đó." />
     <meta property="og:image" content="https://aresvn.vercel.app/api/og/generate?title=Tra%20c%E1%BB%A9u%20stream" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="description" content="Tìm câu nói trong các stream AresVN, nhảy thẳng tới giây đó." />
+    <meta name="description" content="Tìm câu nói và mô tả video trong các stream AresVN, nhảy thẳng tới giây đó." />
     <link rel="stylesheet" href="/vote-ui.css" />
     <style>
       .wide {
@@ -111,6 +111,22 @@
         border-color: var(--accent);
         background: var(--accent-soft);
       }
+      .where {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .where > span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .chip .tick {
+        width: 1em;
+        opacity: 0.35;
+      }
+      .chip[aria-pressed="true"] .tick {
+        opacity: 1;
+      }
       .stats {
         font-size: 13px;
         color: var(--muted);
@@ -181,6 +197,10 @@
         border-radius: 6px;
         padding: 0 6px;
       }
+      .it-top .t.desc {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
       .it-title {
         font-size: 13px;
         font-weight: 600;
@@ -247,6 +267,8 @@
         font-size: 16px;
         line-height: 1.55;
         margin: 12px 0 4px;
+        white-space: pre-line; /* mo ta co xuong dong */
+        overflow-wrap: anywhere;
       }
       .pv-nav {
         display: flex;
@@ -464,13 +486,18 @@
         </div>
         <form class="qrow" id="form" role="search">
           <div class="qbox">
-            <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Nhập câu muốn tìm, ví dụ: OCD" aria-label="Từ khóa" />
+            <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Nhập từ muốn tìm, ví dụ: OCD" aria-label="Từ khóa" />
           </div>
           <button class="btn primary" id="btnFind" type="submit">Tìm</button>
         </form>
         <div class="opts">
           <div class="tbox">
             <input id="tf" type="text" autocomplete="off" placeholder="Lọc theo tên video (tùy chọn), ví dụ: valorant, 2021" aria-label="Lọc theo tên video" />
+          </div>
+          <div class="where" role="group" aria-label="Tìm trong">
+            <span>Tìm trong</span>
+            <button class="chip" type="button" data-in="transcript" aria-pressed="true"><span class="tick" aria-hidden="true">✓</span>Transcript</button>
+            <button class="chip" type="button" data-in="desc" aria-pressed="true"><span class="tick" aria-hidden="true">✓</span>Mô tả</button>
           </div>
           <button class="chip" id="chipFold" type="button" aria-pressed="true" title="Gõ không dấu vẫn tìm ra chữ có dấu">Aa Bỏ dấu</button>
           <button class="chip" id="chipOrder" type="button" aria-pressed="false" title="Đổi thứ tự kết quả">↑ Cũ nhất trước</button>
@@ -484,9 +511,10 @@
 
       <aside class="player idle" id="player">
         <div class="card welcome" id="welcome">
-          <h2>Tìm câu nói trong stream</h2>
+          <h2>Tìm trong stream AresVN</h2>
           <p class="muted" id="infoText">Đang tải thông tin dữ liệu…</p>
           <ul class="tips">
+            <li>Chọn tìm trong transcript (câu nói), mô tả video, hoặc cả hai.</li>
             <li>Gõ không dấu vẫn ra chữ có dấu, ví dụ <button type="button" data-q="gioi oi">gioi oi</button>.</li>
             <li>Tắt “Bỏ dấu” để tìm đúng dấu, ví dụ <button type="button" data-q="giời ơi" data-fold="0">giời ơi</button>.</li>
             <li>Lọc theo tên video để thu hẹp, ví dụ chỉ các stream có chữ “valorant”.</li>
@@ -512,7 +540,7 @@
               <a href="#" id="pvCopy">Sao chép link</a>
             </span>
           </div>
-          <div class="kbd">Phím tắt: <kbd>/</kbd> ô tìm, <kbd>←</kbd> <kbd>→</kbd> chuyển đoạn</div>
+          <div class="kbd">Phím tắt: <kbd>/</kbd> ô tìm, <kbd>←</kbd> <kbd>→</kbd> chuyển kết quả</div>
         </div>
       </aside>
     </div>
@@ -524,8 +552,10 @@
       const PAGE = 100;
       const $ = (id) => document.getElementById(id);
 
-      let st = { q: "", title: "", fold: true, order: "asc" }; // tim kiem dang hien
-      let items = []; // [[id, giay, noi dung], ...] da tai
+      const WHERE = ["transcript", "desc"];
+      let st = { q: "", title: "", fold: true, order: "asc", in: [...WHERE] }; // tim kiem dang hien
+      let items = []; // [[id, giay, noi dung, "transcript" | "desc"], ...] da tai; mo ta xep truoc
+      let counts = null; // {desc, transcript}: so ket qua moi loai
       let videos = {}; // id -> [tieu de, ngay]
       let total = 0;
       let cur = -1; // doan dang xem
@@ -547,7 +577,8 @@
         const [y, m, dd] = d.split("-");
         return `${dd}/${m}/${y}`;
       }
-      const ytUrl = (it) => `https://youtu.be/${it[0]}?t=${it[1]}`;
+      const isDesc = (it) => it[3] === "desc";
+      const ytUrl = (it) => `https://youtu.be/${it[0]}` + (isDesc(it) ? "" : `?t=${it[1]}`);
       const nf = (n) => Number(n).toLocaleString("vi-VN");
 
       async function api(params) {
@@ -629,12 +660,14 @@
       // ---- Trang thai tren URL (de gui link cho nguoi khac) ----
       function readUrl() {
         const p = new URLSearchParams(location.search);
-        return { q: p.get("q") || "", title: p.get("video") || "", fold: p.get("exact") !== "1", order: p.get("sort") === "newest" ? "desc" : "asc" };
+        const where = WHERE.filter((w) => (p.get("in") || "").split(",").includes(w));
+        return { in: where.length ? where : [...WHERE], q: p.get("q") || "", title: p.get("video") || "", fold: p.get("exact") !== "1", order: p.get("sort") === "newest" ? "desc" : "asc" };
       }
       function writeUrl() {
         const p = new URLSearchParams();
         if (st.q) p.set("q", st.q);
         if (st.title) p.set("video", st.title);
+        if (st.in.length < WHERE.length) p.set("in", st.in.join(","));
         if (!st.fold) p.set("exact", "1");
         if (st.order === "desc") p.set("sort", "newest");
         const qs = p.toString();
@@ -643,6 +676,7 @@
       function syncControls() {
         $("q").value = st.q;
         $("tf").value = st.title;
+        document.querySelectorAll(".chip[data-in]").forEach((b) => b.setAttribute("aria-pressed", String(st.in.includes(b.dataset.in))));
         $("chipFold").setAttribute("aria-pressed", String(st.fold));
         $("chipOrder").setAttribute("aria-pressed", String(st.order === "desc"));
         $("chipOrder").textContent = st.order === "desc" ? "↓ Mới nhất trước" : "↑ Cũ nhất trước";
@@ -689,7 +723,7 @@
         $("btnFind").disabled = true;
         let d;
         try {
-          d = await api({ action: "search", q: st.q, title: st.title, fold: st.fold ? "1" : "0", order: st.order, offset: items.length, limit: PAGE });
+          d = await api({ action: "search", in: st.in.join(","), q: st.q, title: st.title, fold: st.fold ? "1" : "0", order: st.order, offset: items.length, limit: PAGE });
         } catch (e) {
           d = { ok: false, error: e.message === "no_url" ? "no_url" : "network" };
         }
@@ -710,13 +744,14 @@
           return;
         }
         total = d.total;
+        counts = d.counts || { desc: 0, transcript: d.total };
         Object.assign(videos, d.videos || {});
         const start = items.length;
         items = items.concat(d.items);
         if (fresh) box.textContent = "";
         renderStats();
         if (!total) {
-          box.innerHTML = '<div class="card muted center">Không có đoạn nào khớp. Thử từ ngắn hơn, bỏ lọc tên video, hoặc bật “Bỏ dấu”.</div>';
+          box.innerHTML = '<div class="card muted center">Không có kết quả nào khớp. Thử từ ngắn hơn, bỏ lọc tên video, bật “Bỏ dấu”, hoặc chọn tìm trong cả transcript và mô tả.</div>';
           return;
         }
         appendItems(start);
@@ -728,7 +763,8 @@
       function renderStats() {
         const streams = new Set(items.map((it) => it[0])).size;
         $("stats").textContent =
-          `Khớp ${nf(total)} đoạn` +
+          "Khớp " +
+          st.in.map((w) => (w === "desc" ? `${nf(counts.desc)} mô tả` : `${nf(counts.transcript)} đoạn transcript`)).join(" và ") +
           (st.title ? ` · video có tên chứa “${st.title}”` : "") +
           ` · ${st.order === "desc" ? "mới nhất" : "cũ nhất"} trước` +
           (items.length < total ? ` · đang hiện ${nf(items.length)} (từ ${streams} stream)` : "");
@@ -745,7 +781,8 @@
           b.className = "it";
           b.dataset.i = i;
           b.innerHTML = `<div class="it-top"><span class="t"></span><span></span></div><div class="it-title"></div><div class="it-text"></div>`;
-          b.querySelector(".t").textContent = hms(it[1]);
+          b.querySelector(".t").textContent = isDesc(it) ? "Mô tả" : hms(it[1]);
+          b.querySelector(".t").classList.toggle("desc", isDesc(it));
           b.querySelector(".it-top span:last-child").textContent = fmtDay(v[1]);
           b.querySelector(".it-title").textContent = v[0];
           snippet(b.querySelector(".it-text"), it[2]);
@@ -787,7 +824,7 @@
         $("pv").hidden = false;
         $("player").classList.remove("idle");
         $("pvTitle").textContent = v[0];
-        $("pvWhen").textContent = `${fmtDay(v[1])} · ${hms(it[1])}`;
+        $("pvWhen").textContent = `${fmtDay(v[1])} · ${isDesc(it) ? "Mô tả" : hms(it[1])}`;
         highlight($("pvText"), it[2]);
         $("pvYt").href = ytUrl(it);
         const f = document.createElement("iframe");
@@ -811,7 +848,7 @@
       function updateNav() {
         $("btnPrev").disabled = cur <= 0;
         $("btnNext").disabled = cur >= total - 1;
-        $("pvPos").textContent = `Đoạn ${nf(cur + 1)} / ${nf(total)}`;
+        $("pvPos").textContent = `Kết quả ${nf(cur + 1)} / ${nf(total)}`;
       }
       async function next() {
         if (cur >= total - 1) return;
@@ -841,6 +878,15 @@
           find();
         }
       });
+      document.querySelectorAll(".chip[data-in]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const next = WHERE.filter((w) => (w === b.dataset.in) !== st.in.includes(w));
+          if (!next.length) return; // luon con it nhat mot noi de tim
+          st.in = next;
+          syncControls();
+          if ($("q").value.trim()) find();
+        })
+      );
       $("chipFold").addEventListener("click", () => {
         st.fold = !st.fold;
         syncControls();
