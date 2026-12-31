@@ -59,6 +59,10 @@
         margin-bottom: 10px;
         flex-wrap: wrap;
       }
+      .intro-time {
+        margin-top: 8px;
+        font-weight: 600;
+      }
       .clip-note {
         font-weight: 600;
         font-size: 16px;
@@ -507,7 +511,8 @@
           <div class="big-emoji emo" aria-hidden="true">🤣</div>
           <h1 id="introTitle"></h1>
           <p class="muted" id="introSub"></p>
-          <label class="f" for="name">Tên hoặc nickname của bạn</label>
+          <p class="intro-time" id="introTime"></p>
+          <label class="f" for="name">Tên của bạn</label>
           <input id="name" type="text" maxlength="40" autocomplete="nickname" placeholder="Ví dụ: Khang Gí" />
           <div class="actions"><button class="btn primary grow" id="btnStart">Bắt đầu xem</button></div>
           <div class="msg err" id="introMsg"></div>
@@ -671,6 +676,19 @@
           m = Math.floor((sec % 3600) / 60),
           s = sec % 60;
         return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+      }
+      // 45 -> "45 giây", 75 -> "1 phút 15 giây"
+      function durText(sec) {
+        const m = Math.floor(sec / 60),
+          s = sec % 60;
+        return [m && `${m} phút`, (s || !m) && `${s} giây`].filter(Boolean).join(" ");
+      }
+      // Tong thoi gian xem mot luot. Canh khong lap (d = 0) khong biet dai bao nhieu nen noi rieng.
+      function totalText(clips) {
+        const free = clips.filter((c) => !c.d).length;
+        const sum = clips.reduce((a, c) => a + (c.d || 0), 0);
+        if (!sum) return "";
+        return `⏱ Tổng thời gian xem: ${durText(sum)}` + (free ? ` (chưa tính ${free} cảnh không giới hạn thời gian)` : "");
       }
       const watchUrl = (c) => `https://youtu.be/${c.v}?t=${c.s}`;
       const clipName = (i) => `Cảnh ${i + 1}`;
@@ -897,6 +915,7 @@
         }
         $("introTitle").textContent = round.title;
         $("introSub").textContent = `${round.clips.length} cảnh. Xem từng cảnh rồi chọn mặt cười hợp nhất, từ ${SCALE[0].e} đến ${SCALE[4].e}.`;
+        $("introTime").textContent = totalText(round.clips);
         $("name").value = st.name;
         screen("scrIntro");
       }
@@ -976,7 +995,7 @@
           n = round.clips.length;
         $("hdrStep").textContent = `${i + 1}/${n}`;
         $("clipNote").textContent = clipName(i);
-        $("clipTime").textContent = c.d ? `${hms(c.s)} → ${hms(c.s + c.d)} · tự lặp` : "Mốc " + hms(c.s);
+        $("clipTime").textContent = c.d ? durText(c.d) : "";
         $("clipLink").href = watchUrl(c);
         $("btnReplay").hidden = !c.d;
         mountPlayer(c);
@@ -1025,7 +1044,7 @@
           b.innerHTML = `<span class="num"></span><span class="rv-t"><b></b><span></span></span><span class="rv-e emo"></span>`;
           b.querySelector(".num").textContent = i + 1;
           b.querySelector(".rv-t b").textContent = clipName(i);
-          b.querySelector(".rv-t span").textContent = "Mốc " + hms(c.s);
+          b.querySelector(".rv-t span").textContent = c.d ? durText(c.d) : "";
           b.querySelector(".rv-e").textContent = s ? SCALE[s - 1].e : "Chưa chọn";
           if (s) b.setAttribute("aria-label", `Cảnh ${i + 1}: ${SCALE[s - 1].label}. Bấm để sửa`);
           b.addEventListener("click", () => showClip(i));
