@@ -232,12 +232,13 @@ function clipStats(R, agg) {
   };
 }
 
-// Danh sach cong khai: chi dot Dang mo, khong lo so nguoi vote / ket qua
+// Danh sach cong khai: dot Dang mo truoc, roi dot Da dong (trang web hien mo, khong bam duoc).
+// Khong co dot Nhap, khong lo so nguoi vote / ket qua.
 function publicRounds() {
   return loadData()
-    .rounds.filter((R) => R.status === "open")
+    .rounds.filter((R) => R.status !== "draft")
     .map((R) => ({ slug: R.slug, title: R.title, status: R.status, created: R.created, clips: R.clips.length }))
-    .sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    .sort((a, b) => (b.status === "open") - (a.status === "open") || String(b.created).localeCompare(String(a.created)));
 }
 
 // Mot dot cho nguoi vote: bo ghi chu (chi admin thay)

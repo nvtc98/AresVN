@@ -263,6 +263,9 @@
         padding: 12px;
         background: var(--bg);
       }
+      .rd.closed .rd-t {
+        opacity: 0.55;
+      }
       .rd-t {
         flex: 1;
         min-width: 180px;
@@ -500,7 +503,7 @@
       <section id="scrList" hidden>
         <div class="card">
           <h1>🎬 Moments Vote</h1>
-          <p class="muted">Các đợt đang mở vote.</p>
+          <p class="muted">Chọn một đợt để vote.</p>
           <div class="rounds" id="roundList"></div>
           <div class="msg" id="listMsg"></div>
         </div>
@@ -860,14 +863,18 @@
         const box = $("roundList");
         box.textContent = "";
         const list = (d && d.rounds) || [];
-        $("listMsg").textContent = list.length ? "" : "Hiện chưa có đợt vote nào đang mở.";
+        $("listMsg").textContent = list.some((R) => R.status === "open") ? "" : "Hiện chưa có đợt vote nào đang mở.";
         list.forEach((R) => {
           const el = document.createElement("div");
-          el.className = "rd";
-          el.innerHTML = `<div class="rd-t"><b></b><div></div></div><div class="rd-a"><a class="btn primary">Vote</a></div>`;
+          const open = R.status === "open";
+          el.className = "rd" + (open ? "" : " closed");
+          el.innerHTML =
+            `<div class="rd-t"><b></b><div></div></div><div class="rd-a">` +
+            (open ? `<a class="btn primary">Vote</a>` : `<button class="btn" disabled>Đã đóng</button>`) +
+            `</div>`;
           el.querySelector("b").textContent = R.title;
           el.querySelector(".rd-t div").textContent = `${R.clips} cảnh`;
-          el.querySelector(".rd-a a").href = "/vote/" + encodeURIComponent(R.slug);
+          if (open) el.querySelector(".rd-a a").href = "/vote/" + encodeURIComponent(R.slug);
           box.appendChild(el);
         });
       }

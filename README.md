@@ -15,7 +15,7 @@ Trang vote độ buồn cười các cảnh stream. Danh sách đợt, cảnh v�
 | Bảng xếp hạng (chỉ admin) | https://aresvn.vercel.app/vote/flash-moments/results |
 | Quản lý (admin) | https://aresvn.vercel.app/vote/admin |
 
-- Kết quả vote chỉ admin xem: trang `/results` dùng mật khẩu đã đăng nhập ở `/vote/admin` trên cùng máy. Khách chỉ thấy các đợt đang mở. Ghi chú của cảnh cũng chỉ admin thấy, người vote chỉ thấy “Cảnh N”.
+- Kết quả vote chỉ admin xem: trang `/results` dùng mật khẩu đã đăng nhập ở `/vote/admin` trên cùng máy. Khách thấy các đợt đang mở và đã đóng (đợt đã đóng hiện mờ, không bấm được), không thấy đợt nháp. Ghi chú của cảnh cũng chỉ admin thấy, người vote chỉ thấy “Cảnh N”.
 - Trang: `public/vote.html` (vote, xếp hạng, danh sách), `public/vote-admin.html` (quản lý), `public/vote-ui.css` (giao diện chung). Link ngắn nhờ rewrite trong `next.config.mjs`.
 - Apps Script: `scripts/vote-apps-script.gs`. Dán vào Sheet > Tiện ích mở rộng > Apps Script, đổi `ADMIN_KEY`, rồi Triển khai > Quản lý bản triển khai > Phiên bản mới (URL `/exec` giữ nguyên). URL `/exec` nằm ở `SCRIPT_URL` trong hai file HTML.
 - Sheet: tab **Rounds** (mỗi dòng một đợt), **Clips** (mỗi dòng một cảnh), **Votes** (từng phiếu), **Tong hop** (xếp hạng). Sửa trực tiếp trong Sheet cũng được; trang web thấy thay đổi sau tối đa 2 phút.
