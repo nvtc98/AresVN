@@ -1363,16 +1363,19 @@
         });
         pvTimer = setInterval(() => {
           try {
-            showPreviewTime(pvPlayer.getCurrentTime());
-            if (pvClip.d && pvPlayer.getCurrentTime() >= pvEnd()) previewReplay();
+            const t = pvPlayer.getCurrentTime();
+            if (pvClip.d && t >= pvEnd()) previewReplay();
+            else showPreviewTime(t);
           } catch (e) {}
         }, 200);
       }
 
-      // So giay da phat tinh tu moc bat dau = so can dien vao o "Lap (giay)"
+      // So giay da phat tinh tu moc bat dau = so can dien vao o "Lap (giay)".
+      // O do chi nhan so nguyen: lam tron len de khong cat mat canh dang thay
+      // (tru 0.05 vi YouTube hay bao du vai phan nghin giay).
       function showPreviewTime(t) {
         if (typeof t !== "number") return;
-        $("pvSec").textContent = (t - pvClip.s).toFixed(1);
+        $("pvSec").textContent = Math.ceil(t - pvClip.s - 0.05);
         $("pvAt").textContent = `${pvClip.d ? " / " + pvClip.d : ""} · mốc ${hms(Math.floor(t))}`;
         $("pvTime").hidden = false;
       }
